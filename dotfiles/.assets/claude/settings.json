@@ -101,8 +101,6 @@
       "Bash(git switch * -f *)",
       "Bash(git switch *--force*)",
       "Bash(git switch *-C *)",
-      "Bash(git checkout .*)",
-      "Bash(git checkout -- *)",
       "Bash(git checkout * -- *)",
       "Bash(git checkout -f *)",
       "Bash(git checkout * -f)",

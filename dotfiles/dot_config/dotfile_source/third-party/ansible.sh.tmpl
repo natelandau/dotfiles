@@ -22,7 +22,7 @@ aus() {
         return 1
     fi
 
-    if [[ "$($PWD)" != "${ANSIBLE_DIR}" ]]; then
+    if [[ "${PWD}" != "${ANSIBLE_DIR}" ]]; then
         if [ -d "${ANSIBLE_DIR}" ]; then
             pushd "${ANSIBLE_DIR}" &>/dev/null || return 1
             uv run ansible-playbook main.yml "${@}"
