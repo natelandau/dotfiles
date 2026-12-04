@@ -2,7 +2,14 @@
 export LANG='en_US.UTF-8'
 export LC_ALL='en_US.UTF-8'
 
-export EDITOR="$(command -v cursor code nano | head -n 1)"
+# GUI editors need --wait so callers like `crontab -e` and `ansible-vault edit` block until the file closes
+if command -v cursor >/dev/null 2>&1; then
+    export EDITOR="cursor --wait"
+elif command -v code >/dev/null 2>&1; then
+    export EDITOR="code --wait"
+else
+    export EDITOR="nano"
+fi
 
 if [[ -d "${HOME}/repos/sessionmemory-vault" ]]; then
     export SESSIONMEMORY_VAULT="${HOME}/repos/sessionmemory-vault"

@@ -18,7 +18,7 @@ function smite() {
         return 1
     fi
 
-    fc -l -n "$opts" 1 | \
+    fc -l -n $opts 1 | \
         fzf --no-sort --tac --multi | \
         while IFS='' read -r command_to_delete; do
             printf 'Removing history entry "%s"\n' "$command_to_delete"

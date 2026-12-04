@@ -56,7 +56,8 @@ rollback() {
 
     _keep_changes_() {
         while true; do
-            read -r -p "Do you want to keep all changes from rolled back revisions in your working tree? [Y/N]" RESP
+            printf "Do you want to keep all changes from rolled back revisions in your working tree? [Y/N]"
+            read -r RESP
             case $RESP in
 
                 [yY])
@@ -81,7 +82,8 @@ rollback() {
             if _commit_exists_ "$1"; then
 
                 while true; do
-                    read -r -p "WARNING: This will change your history and move the current HEAD back to commit ${1}, continue? [Y/N]" RESP
+                    printf "WARNING: This will change your history and move the current HEAD back to commit %s, continue? [Y/N]" "${1}"
+                    read -r RESP
                     case $RESP in
 
                         [yY])
@@ -152,7 +154,8 @@ purge_merged_branches() {
     fi
 
     local main_branch
-    local gone_branches
+    local -a gone_branches=()
+    local gone_branch
     local count=0
     main_branch=$(git remote show origin | grep 'HEAD branch' | awk '{print $3;}')
     git fetch -p
@@ -163,7 +166,9 @@ purge_merged_branches() {
         git pull --ff-only
     fi
 
-    mapfile -t gone_branches < <(git branch --format='%(refname:short) %(upstream:track)' | grep '\[gone\]' | awk '{print $1}')
+    while IFS= read -r gone_branch; do
+        gone_branches+=("${gone_branch}")
+    done < <(git branch --format='%(refname:short) %(upstream:track)' | grep '\[gone\]' | awk '{print $1}')
 
     if [[ ${#gone_branches[@]} -eq 0 ]]; then
         echo "No gone branches to delete"
@@ -215,13 +220,13 @@ feature_branch() {
     local additional_path
     main_branch=$(git remote show origin | grep 'HEAD branch' | awk '{print $3;}')
     today=$(date +%Y-%m-%d)
-    username="${USER,,}" # Convert $USER to lowercase
+    username=$(printf "%s" "${USER}" | tr '[:upper:]' '[:lower:]')
 
     while getopts "hdun" opt; do
         case "$opt" in
             h)
                 \cat <<End-Of-Usage
-$ ${FUNCNAME[0]} [option] <name (optional)>
+$ feature_branch [option] <name (optional)>
 
 Create a feature branch with optional <name>.
 

@@ -31,13 +31,8 @@ fi
 if [[ -n "$terminfo[khome]" ]]; then
     # [Home] - Go to beginning of line
     bindkey "$terminfo[khome]" beginning-of-line
-
-    # OPTION+left
-    bindkey '[D' beginning-of-line
 fi
 if [[ -n "$terminfo[kend]" ]]; then
     # [End] - Go to end of line
     bindkey "$terminfo[kend]" end-of-line
-    # OPTION+right
-    bindkey '[C' end-of-line
 fi

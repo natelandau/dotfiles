@@ -43,7 +43,7 @@ _promptGit_() {
 
         [ -n "${s}" ] && s=" [${s}]"
 
-        echo -e "${1}${branchName}${s}"
+        echo -e "${branchName}${s}"
     else
         return
     fi
@@ -52,6 +52,6 @@ _promptGit_() {
 export PS1="\[$white\]________________________________________________________________________________\n| \
 \[${bold}${purple}\]\u \[$white\]at \[$yellow\]\h \
 \[$white\]in \[$green\]\w\[$white\]\$([[ -n \$(git branch 2> /dev/null) ]] && echo \" on \")\
-\[$purple\]\$(_promptGit_ \"$purple\")\[$white\]\[$reset\] \
+\[$purple\]\$(_promptGit_)\[$white\]\[$reset\] \
 \n\[$white\]| =>\[$reset\] "
-export PS2="\[$white\]→ $reset"
+export PS2="\[$white\]→ \[$reset\]"

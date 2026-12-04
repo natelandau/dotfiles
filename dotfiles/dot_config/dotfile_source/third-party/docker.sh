@@ -10,7 +10,7 @@ if command -v docker &>/dev/null; then
     alias dprunesys='sudo docker system prune -a'
 
     # Remove all containers
-    alias ddelimages='sudo docker rmi $(docker images -q)'
+    alias ddelimages='sudo docker rmi $(sudo docker images -q)'
 
     # List all containers
     alias dps='docker ps -a'
@@ -31,7 +31,7 @@ if command -v docker &>/dev/null; then
     alias dprune='ddelimages ; dprunevol ; dprunesys'
 
     # Display IP addresses of all containers
-    alias dips="sudo docker ps -q | xargs -n 1 docker inspect --format '{{json .}}' | jq -rs 'map(.Name,.NetworkSettings.Networks[].IPAddress) | .[]'"
+    alias dips="sudo docker ps -q | xargs -n 1 sudo docker inspect --format '{{json .}}' | jq -rs 'map(.Name,.NetworkSettings.Networks[].IPAddress) | .[]'"
 
     dip() {
         # Display IP address of a container. Usage: dip <container_name>

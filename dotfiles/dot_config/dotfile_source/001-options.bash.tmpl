@@ -55,7 +55,7 @@ shopt -s dirspell             # Correct spelling errors during tab-completion
 shopt -s cdspell              # Correct spelling errors in arguments supplied to cd
 shopt -s nocaseglob           # Case-insensitive globbing (used in pathname expansion)
 shopt -s globstar 2>/dev/null # Recursive globbing (enables ** to recurse all directories)
-CDPATH=".:~"                  # This defines where cd looks for targets
+CDPATH=".:${HOME}"            # This defines where cd looks for targets
 
 ####################### SMARTER TAB-COMPLETION (Readline bindings)  #######################
 

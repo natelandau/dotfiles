@@ -9,7 +9,7 @@ _myPaths=(
     "{{ .xdgDataDir }}/cargo/bin"
     # atuin's standalone installer, for hosts without a packaged atuin
     "${HOME}/.atuin/bin"
-    "/usr/bin/snap"
+    "/snap/bin"
     # mise shims, so mise-managed tools are on PATH before third-party init files
     # load (e.g. atuin.sh, which runs before mise.sh activates mise interactively)
     "{{ .xdgDataDir }}/mise/shims"

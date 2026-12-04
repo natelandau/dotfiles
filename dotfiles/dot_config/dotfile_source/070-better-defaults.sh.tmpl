@@ -1,5 +1,5 @@
 alias cp='cp -iv'
-alias grep='grep --color=always'
+alias grep='grep --color=auto'
 alias mkdir='mkdir -pv'
 alias mv='mv -iv'
 alias shfmt="shfmt -ci -bn -i 2"       # dev: Preferred shellformat implementation
@@ -8,8 +8,8 @@ alias visudo="EDITOR=nano sudo visudo" # system: visudo with nano
 {{- if lookPath "most" }}
 alias less="most"
 alias more="most"
-PAGER="most"
-MANPAGER="most"
+export PAGER="most"
+export MANPAGER="most"
 {{- else }}
 [ -e "{{ .directories.user_bin_dir }}/lessfilter.sh" ] && export LESSOPEN="|{{ .directories.user_bin_dir }}/lessfilter.sh %s"
 alias less='less -RXqeF'

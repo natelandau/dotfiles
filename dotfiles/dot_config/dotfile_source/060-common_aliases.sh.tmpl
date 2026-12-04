@@ -16,7 +16,7 @@ alias numfiles='echo $(ls -1 | wc -l)' # Count of non-hidden files in current di
 ####################### LIST DIRECTORY CONTENTS #######################
 {{- if lookPath "eza" }}
 # List filenames on one line
-alias ls='eza --git --icons=auto'
+alias ls='eza --icons=auto {{- if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) }} --git{{ end }}'
 
 # List filenames with long format
 alias l='eza -l --classify=auto --icons=auto {{- if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) }} --git{{ end }}'

@@ -25,7 +25,7 @@ su() {
     # su: With no arguments, re-run the previous command with sudo; with arguments,
     # defer to the real su so user-switching (e.g. `su -`, `su someuser`) still works.
     if [[ $# == 0 ]]; then
-        sudo "$(history -p '!!')"
+        sudo "${SHELL:-/bin/sh}" -c "$(fc -ln -1)"
     else
         command su "$@"
     fi
@@ -41,7 +41,7 @@ explain() {
     # USAGE:	explain ls -al
 
     if [ "$#" -eq 0 ]; then
-        while read -r -p "Command: " cmd; do
+        while printf "Command: " && read -r cmd; do
             curl -Gs "https://www.mankier.com/api/explain/?cols=$(tput cols)" --data-urlencode "q=${cmd}"
         done
         echo "Bye!"
@@ -91,8 +91,8 @@ myip() {
     # ARGS:   None
     # USAGE:  myip
 
-    PS3="Enter a number: "
-    COLUMNS=12
+    local PS3="Enter a number: "
+    local COLUMNS=12
     select REPLY in "icanhazip (Default gateway)" "AWS (Default gateway)" "ipify (VPN)" "ipecho (Bypass VPN)" Quit; do
         case $REPLY in
             "icanhazip (Default gateway)")
@@ -141,7 +141,7 @@ extract() {
         case "$opt" in
             h)
                 cat <<End-Of-Usage
-  $ ${FUNCNAME[0]} [option] <archives>
+  $ extract [option] <archives>
   options:
     -h  show this message and exit
     -v  verbosely list files processed
@@ -334,4 +334,4 @@ urlencode() {
     done
 }
 
-alias urldecode='python -c "import sys, urllib as ul; print ul.unquote_plus(sys.argv[1])"' # dev: Decode a URL [ULR]
+alias urldecode='python3 -c "import sys, urllib.parse as ul; print(ul.unquote_plus(sys.argv[1]))"' # dev: Decode a URL [URL]
