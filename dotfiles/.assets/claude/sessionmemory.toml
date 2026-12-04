@@ -8,6 +8,9 @@
 # a hook does not inherit an interactive shell's profile, so a root set in
 # .zshrc is invisible to a session started from a GUI launcher.
 root = "~/repos/sessionmemory-vault"
+# Pull and push the vault with its git remote at session start and after each hook
+# commit. Read from this global file only.
+sync = true
 
 [inject]
 enabled = true                # set false to stop SessionStart memory injection
