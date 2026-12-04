@@ -10,48 +10,25 @@ if [[ ! $(command -v brew) ]]; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
 
-if [[ -e "/opt/homebrew/bin/brew" && ! $(command -v brew) ]]; then
+brew_shellenv_line='eval "$(/opt/homebrew/bin/brew shellenv)"'
+if [[ -e "/opt/homebrew/bin/brew" ]] && ! grep -qsF "${brew_shellenv_line}" "${HOME}/.zprofile"; then
     notice "Adding Homebrew to your PATH"
-    echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >>/Users/natelandau/.zprofile
-    eval "$(/opt/homebrew/bin/brew shellenv)"
+    printf '%s\n' "${brew_shellenv_line}" >>"${HOME}/.zprofile"
 fi
 {{ end }}
 
 {{ if and (eq .chezmoi.os "linux") (not .is_synology) }}
 
-install=false
-
-# Declare a regular array for the package names
-declare -a packages=(
-    "curl"
-    "unzip"
-    "wget"
-)
-
 to_install=()
-
-# Loop through the commands to check if they're installed
-for cmd in "${packages[@]}"; do
+for cmd in curl unzip wget; do
     if ! command -v "${cmd}" &>/dev/null; then
-        install=true
         to_install+=("${cmd}")
     fi
 done
 
-# Install missing packages
-if ${install}; then
-    # Only apt is supported here; a non-apt Linux (e.g. Synology) can't self-install these.
-    if ! command -v apt-get &>/dev/null; then
-        warning "Missing prerequisites (${to_install[*]}) but apt-get was not found; install them manually."
-    else
-        header "Updating package list"
-        sudo apt update
-
-        for pkg in "${to_install[@]}"; do
-            header "Installing ${pkg}"
-            sudo apt install -y "${pkg}"
-        done
-    fi
+if [[ ${#to_install[@]} -gt 0 ]]; then
+    header "Installing prerequisites: ${to_install[*]}"
+    _aptInstall_ "${to_install[@]}"
 fi
 
 {{ end }}

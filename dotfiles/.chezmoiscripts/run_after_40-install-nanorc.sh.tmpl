@@ -17,11 +17,10 @@ NANO_DIR="{{ .xdgDataDir }}/nano"
 if [ ! -e "${NANO_DIR}/conf.nanorc" ]; then
     header "Installing nano syntax highlighting..."
 
-    if [ ! -d "${NANO_DIR}" ]; then
-        mkdir -p "${NANO_DIR}"
-    fi
+    mkdir -p "${NANO_DIR}"
 
-    wget --hsts-file='{{ .xdgDataDir }}/wget-hsts' -O "${NANO_DIR}/nanorc.zip" https://github.com/scopatz/nanorc/archive/master.zip
+    # curl ships with macOS; wget does not exist on Macs without Homebrew
+    curl -fsSL -o "${NANO_DIR}/nanorc.zip" https://github.com/scopatz/nanorc/archive/master.zip
 
     pushd "${NANO_DIR}" >/dev/null || exit
 

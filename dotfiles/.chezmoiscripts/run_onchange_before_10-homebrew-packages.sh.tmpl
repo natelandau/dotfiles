@@ -9,84 +9,62 @@ export HOMEBREW_CASK_OPTS="--appdir=/Applications"
 export HOMEBREW_NO_INSTALL_CLEANUP=1
 
 formulae=(
-    {{ range $package := .packages.homebrew.common.formulae }}
-    "{{ $package }}"
-    {{ end }}
-
-    {{ if .dev_computer }}
-    {{ range $package := .packages.homebrew.dev_computer.formulae }}
-    "{{ $package }}"
-    {{ end }}
-    {{ end }}
-
-    {{ if .homelab_member }}
-    {{ range $package := .packages.homebrew.homelab_member.formulae }}
-    "{{ $package }}"
-    {{ end }}
-    {{ end }}
-
-    {{ if .personal_computer }}
-    {{ range $package := .packages.homebrew.personal_computer.formulae }}
-    "{{ $package }}"
-    {{ end }}
-    {{ end }}
+{{ template "package_list" (dict "table" .packages.homebrew "key" "formulae" "data" .) }}
 )
 
 casks=(
-    {{ range $package := .packages.homebrew.common.casks }}
-    "{{ $package }}"
-    {{ end }}
-
-    {{ if .dev_computer }}
-    {{ range $package := .packages.homebrew.dev_computer.casks }}
-    "{{ $package }}"
-    {{ end }}
-    {{ end }}
-
-    {{ if .homelab_member }}
-    {{ range $package := .packages.homebrew.homelab_member.casks }}
-    "{{ $package }}"
-    {{ end }}
-    {{ end }}
-
-    {{ if .personal_computer }}
-    {{ range $package := .packages.homebrew.personal_computer.casks }}
-    "{{ $package }}"
-    {{ end }}
-    {{ end }}
+{{- if not .is_ci_workflow }}
+{{ template "package_list" (dict "table" .packages.homebrew "key" "casks" "data" .) }}
+{{- end }}
 )
-
-currently_installed_formulae=($(brew list --formula -1))
-currently_installed_casks=($(brew list --cask -1))
 
 header "Install Homebrew packages"
 
+# Newline-separated strings, since an empty array would make _inArray_ fail on a new Mac
+installed_formulae="$(brew list --formula -1)"
+installed_casks="$(brew list --cask -1)"
+
+missing_formulae=()
+for formula in "${formulae[@]}"; do
+    if ! grep -qixF "${formula}" <<<"${installed_formulae}"; then
+        missing_formulae+=("${formula}")
+    fi
+done
+
+missing_casks=()
+for cask in "${casks[@]}"; do
+    if ! grep -qixF "${cask}" <<<"${installed_casks}"; then
+        missing_casks+=("${cask}")
+    fi
+done
+
+if [[ ${#missing_formulae[@]} -eq 0 && ${#missing_casks[@]} -eq 0 ]]; then
+    success "Homebrew packages already installed"
+    _safeExit_
+fi
+
 brew update
 
-BREW_DIR="$(brew --prefix)/bin/"
-
-for formula in ${formulae[@]}; do
-    if ! _inArray_ -i "${formula}" "${currently_installed_formulae[@]}"; then
-        if [[ ! -e "${BREW_DIR}/${formula}" ]]; then
-            brew install -q --formula ${formula}
-        fi
-
-        # https://github.com/microsoft/Git-Credential-Manager-for-Mac-and-Linux/blob/master/Install.md
-        if [[ ${formula} == "git-credential-manager" ]]; then
-            git-credential-manager install
-        fi
-
+BREW_DIR="$(brew --prefix)/bin"
+formulae_to_install=()
+for formula in "${missing_formulae[@]}"; do
+    if [[ ! -e "${BREW_DIR}/${formula}" ]]; then
+        formulae_to_install+=("${formula}")
     fi
 done
 
-{{ if not .is_ci_workflow }}
-for cask in ${casks[@]}; do
-    if ! _inArray_ -i "${cask}" "${currently_installed_casks[@]}"; then
-        brew install -q --cask ${cask}
-    fi
+if [[ ${#formulae_to_install[@]} -gt 0 ]]; then
+    brew install -q --formula "${formulae_to_install[@]}"
+fi
 
-done
-{{ end }}
+# https://github.com/microsoft/Git-Credential-Manager-for-Mac-and-Linux/blob/master/Install.md
+if [[ " ${missing_formulae[*]} " == *" git-credential-manager "* ]]; then
+    git-credential-manager install
+fi
+
+if [[ ${#missing_casks[@]} -gt 0 ]]; then
+    brew install -q --cask "${missing_casks[@]}"
+fi
 
 success "Homebrew packages installed"
 

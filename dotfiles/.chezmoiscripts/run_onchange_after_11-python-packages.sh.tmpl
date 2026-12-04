@@ -5,61 +5,26 @@
 
 header "Installing python packages with uv"
 
+{{- /* Entries naming GITEA_ADDRESS install from the private index, so hosts without secrets skip them */}}
+{{- $packages := includeTemplate "package_list" (dict "table" .packages.python "key" "packages" "data" .) }}
+{{- if .use_secrets }}
+{{-   $packages = $packages | replace "GITEA_ADDRESS" (onepasswordRead .secrets.gitea_address) }}
+{{- else }}
+{{-   $packages = $packages | replaceAllRegex "\n[^\n]*GITEA_ADDRESS[^\n]*" "" }}
+{{- end }}
+
 packages=(
-    {{ range $package := .packages.python.common.packages }}
-    "{{ $package }}"
-    {{ end }}
-
-    {{ if .dev_computer }}
-    {{ range $package := .packages.python.dev_computer.packages }}
-    "{{ $package }}"
-    {{ end }}
-    {{ end }}
-
-    {{ if .homelab_member }}
-    {{ range $package := .packages.python.homelab_member.packages }}
-    "{{ $package }}"
-    {{ end }}
-    {{ end }}
-
-    {{ if .personal_computer }}
-    {{ range $package := .packages.python.personal_computer.packages }}
-    "{{ $package }}"
-    {{ end }}
-    {{ end }}
+{{ $packages }}
 )
-
-{{ if .use_secrets }}
-
-# Replace GITEA_ADDRESS with the actual value
-gitea_address_secret="{{- onepasswordRead .secrets.gitea_address }}"
-for i in "${!packages[@]}"; do
-    packages[$i]="${packages[$i]/GITEA_ADDRESS/$gitea_address_secret}"
-done
-
-{{ else }}
-
-# remove any array items which contain the string "GITEA_ADDRESS"
-regex_pattern=".*GITEA_ADDRESS.*"
-for i in ${!packages[@]}; do
-    if [[ ${packages[$i]} =~ ${regex_pattern} ]]; then
-        unset packages[$i]
-    fi
-done
-
-{{ end }}
 
 UV_PATH="$(_uvBinaryPath_)" || {
     error "uv is not installed"
     _safeExit_ 1
 }
 
-if [[ -n ${UV_PATH} ]]; then
-    # Install the packages with uv
-    for package in "${packages[@]}"; do
-        ${UV_PATH} tool install "${package}"
-    done
-fi
+for package in "${packages[@]}"; do
+    "${UV_PATH}" tool install "${package}"
+done
 
 success "Python packages installed"
 

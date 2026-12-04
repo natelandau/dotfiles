@@ -21,6 +21,7 @@ set -o pipefail # Use last non-zero exit code in a pipeline
 IFS=$' \n\t'    # Set IFS to preferred implementation
 set -o nounset  # Disallow expansion of unset variables
 
+
 # Import functions
 # ######################
 {{ template "shared_colors.bash" . }}
@@ -116,10 +117,7 @@ _alert_() {
 
     # Write specified log level data to logfile
     case "${LOGLEVEL:-ERROR}" in
-        ALL | all | All)
-            _writeToLog_
-            ;;
-        DEBUG | debug | Debug)
+        ALL | all | All | DEBUG | debug | Debug)
             _writeToLog_
             ;;
         INFO | info | Info)
@@ -241,12 +239,8 @@ _safeExit_() {
     fi
 
     if [[ -n ${TMP_DIR:-} && -d ${TMP_DIR:-} ]]; then
-        if [[ ${1:-} == 1 && -n "$(ls "${TMP_DIR}")" ]]; then
-            command rm -r "${TMP_DIR}"
-        else
-            command rm -r "${TMP_DIR}"
-            debug "Removing temp directory"
-        fi
+        command rm -r "${TMP_DIR}"
+        debug "Removing temp directory"
     fi
 
     trap - INT TERM EXIT
@@ -313,13 +307,7 @@ _hasJQ_() {
         warning "Must install jq prior to running script"
 
         {{- if eq .chezmoi.os "linux" }}
-        # Only apt-based Linux can self-install here; a non-apt host (e.g. Synology)
-        # would abort the whole apply under set -e, so warn instead.
-        if command -v apt-get &>/dev/null; then
-            sudo apt install -y jq
-        else
-            warning "jq is missing and apt-get was not found; install jq manually."
-        fi
+        _aptInstall_ jq
         {{- else if and (eq .chezmoi.os "darwin") (ne .chezmoi.arch "amd64") }}
         brew install jq
         {{- else }}
@@ -634,3 +622,68 @@ _execute_() {
     VERBOSE=${_saveVerbose}
     return 0
 }
+
+_githubLatestRelease_() {
+    # DESC:
+    #         Look up the latest GitHub release of a repository, so an install script
+    #         can decide whether its tool needs an update.
+    # ARGS:
+    #         $1 (required) - Repository as owner/name
+    # OUTS:
+    #         0 when GitHub returned a release version, 1 otherwise
+    #         Sets LATEST_VERSION, IS_PRE_RELEASE, IS_DRAFT and RELEASE_NOTES
+    # USAGE:
+    #         _githubLatestRelease_ "astral-sh/uv" || _safeExit_ 0
+
+    local _repository="${1}"
+    local _tag
+
+    IFS=$'\t' read -r _tag IS_PRE_RELEASE IS_DRAFT RELEASE_NOTES < <(
+        curl -s "https://api.github.com/repos/${_repository}/releases/latest" \
+            | jq -r '[.tag_name, .prerelease, .draft, .html_url] | @tsv'
+    ) || true
+    LATEST_VERSION="${_tag#v}"
+
+    debug "Latest ${_repository} release: ${LATEST_VERSION} (pre-release: ${IS_PRE_RELEASE:-}, draft: ${IS_DRAFT:-})"
+
+    # A failed or rate-limited API call yields an empty or "null" version
+    if [[ ! ${LATEST_VERSION} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        warning "Expected a release version for ${_repository} from GitHub, got '${LATEST_VERSION}'"
+        return 1
+    fi
+}
+{{- if eq .chezmoi.os "linux" }}
+
+_aptPackageInstalled_() {
+    # DESC:
+    #         Check whether an apt package is fully installed. `dpkg-query -l` also lists
+    #         removed packages whose config files remain, so check the status instead.
+    # ARGS:
+    #         $1 (required) - Package name
+    # OUTS:
+    #         0 if installed, 1 otherwise
+
+    dpkg-query -W -f='${Status}' "${1}" 2>/dev/null | grep -q "install ok installed"
+}
+
+_aptInstall_() {
+    # DESC:
+    #         Install apt packages, or warn on a Linux host without apt, such as
+    #         Synology, where an install attempt would abort the apply.
+    # ARGS:
+    #         $@ (required) - Package names
+
+    if ! command -v apt-get &>/dev/null; then
+        warning "apt-get was not found; install these packages manually: $*"
+        return 0
+    fi
+    sudo apt-get update
+    sudo apt-get install -y "$@"
+}
+{{- end }}
+{{- if and (eq .chezmoi.os "darwin") (ne .chezmoi.arch "amd64") }}
+
+# chezmoi's PATH predates a Homebrew installed earlier in the same apply, and each
+# script runs in its own process, so every script must find brew on its own
+_setPATH_ /opt/homebrew/bin /opt/homebrew/sbin
+{{- end }}

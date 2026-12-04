@@ -29,12 +29,6 @@ if ! "${mise_bin}" upgrade -y; then
     error "mise upgrade failed. Review the messages above."
 fi
 
-# Uninstall tools listed in packages.mise.to_remove. These are disjoint from the
-# install lists, so nothing here is reinstalled on the next apply.
-{{- range $tool := .packages.mise.to_remove }}
-"${mise_bin}" uninstall --all {{ $tool | quote }} || true
-{{- end }}
-
 success "mise-managed tools are up to date"
 
 _safeExit_

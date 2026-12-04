@@ -12,11 +12,8 @@ UV_PATH="$(_uvBinaryPath_)" || {
     _safeExit_
 }
 
-# Run these commands on all systems
-if [[ -n ${UV_PATH} ]]; then
-    header "Upgrading tools installed with uv"
-    ${UV_PATH} tool upgrade --all
-fi
+header "Upgrading tools installed with uv"
+"${UV_PATH}" tool upgrade --all
 
 _safeExit_
 {{- end }}

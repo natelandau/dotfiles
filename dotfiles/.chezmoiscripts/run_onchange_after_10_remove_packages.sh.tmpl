@@ -8,41 +8,51 @@ header "Checking for packages to remove"
 did_remove_package=false
 
 {{ if and (eq .chezmoi.os "darwin") (ne .chezmoi.arch "amd64") (lookPath "brew") }}
-
-    {{ range $package := .packages.homebrew.to_remove }}
-    # Match the package name exactly; a substring grep matches unrelated kegs/casks (e.g. "redis" vs "another-redis-desktop-manager").
-    if brew list --formula "{{ $package }}" &> /dev/null || brew list --cask "{{ $package }}" &> /dev/null; then
-        did_remove_package=true
-        brew uninstall "{{ $package }}" || warning "Failed to uninstall {{ $package }}"
-    fi
-
-    {{ end }}
+{{- with .packages.homebrew.to_remove }}
+installed_brew_packages="$(brew list --formula -1; brew list --cask -1)"
+{{-   range $package := . }}
+if grep -qxF {{ $package | quote }} <<<"${installed_brew_packages}"; then
+    did_remove_package=true
+    brew uninstall {{ $package | quote }} || warning {{ printf "Failed to uninstall %s" $package | quote }}
+fi
+{{-   end }}
+{{- end }}
 {{ end }}
 
-
-UV_PATH="$(_uvBinaryPath_)" || {
-    warning "uv is not installed"
-}
-
-
-# header "removing python packages with uv"
-{{ range $package := .packages.python.to_remove }}
-if [[ -n ${UV_PATH} ]]; then
-    # Match the tool name in column one exactly; a bare substring grep also matches version strings and executable lines.
-    if ${UV_PATH} tool list 2>/dev/null | awk '{print $1}' | grep -qx "{{ $package }}"; then
+{{ with .packages.python.to_remove }}
+if UV_PATH="$(_uvBinaryPath_)"; then
+    # Column one holds the tool name; the other lines list versions and executables
+    installed_uv_tools="$("${UV_PATH}" tool list 2>/dev/null | awk '{print $1}')"
+{{-   range $package := . }}
+    if grep -qxF {{ $package | quote }} <<<"${installed_uv_tools}"; then
         did_remove_package=true
-        ${UV_PATH} tool uninstall "{{ $package }}" || warning "Failed to uninstall {{ $package }}"
+        "${UV_PATH}" tool uninstall {{ $package | quote }} || warning {{ printf "Failed to uninstall %s" $package | quote }}
     fi
+{{-   end }}
+else
+    warning "uv is not installed; skipping removal of python packages"
 fi
 {{ end }}
 
+{{ with .packages.mise.to_remove }}
+# mise may have just been installed to ~/.local/bin, which is not yet on PATH
+mise_bin="$(command -v mise || echo "${HOME}/.local/bin/mise")"
+if [[ -x ${mise_bin} ]]; then
+{{-   range $tool := . }}
+    if [[ -n "$("${mise_bin}" ls --installed {{ $tool | quote }} 2>/dev/null)" ]]; then
+        did_remove_package=true
+        "${mise_bin}" uninstall --all {{ $tool | quote }} || warning {{ printf "mise could not uninstall %s; remove it with 'mise uninstall --all %s'" $tool $tool | quote }}
+    fi
+{{-   end }}
+fi
+{{ end }}
 
 {{- if eq .chezmoi.os "linux" }}
     # Remove apt packages listed in packages.apt.to_remove (e.g. tools migrated to mise).
     {{- range $package := .packages.apt.to_remove }}
-    if dpkg-query -W -f='${Status}' "{{ $package }}" 2>/dev/null | grep -q "install ok installed"; then
+    if _aptPackageInstalled_ {{ $package | quote }}; then
         did_remove_package=true
-        sudo apt-get remove -y "{{ $package }}"
+        sudo apt-get remove -y {{ $package | quote }}
     fi
     {{- end }}
 
