@@ -7,7 +7,6 @@ README.md
 
 
 {{ if ne .chezmoi.os "darwin" }}
-Library/Application Support
 Library
 .config/applications
 bin/osx-defaults.py
@@ -63,6 +62,7 @@ bin/dcp
 
 {{ if not (and .personal_computer (lookPath "neatfile")) }}
 .config/neatfile
+.config/dotfile_source/third-party/neatfile.sh
 {{ end }}
 
 {{ if not (or (and (eq .chezmoi.os "linux") (eq (index .chezmoi.osRelease "id") "debian") (gt (index .chezmoi.osRelease "versionID") "11" )) (eq .chezmoi.os "darwin")) }}
@@ -76,13 +76,6 @@ bin/dcp
 {{ if not (or (lookPath "dcp") (lookPath "brewup") (lookPath "cleanup")) }}
 .config/usrbin
 {{ end }}
-
-# Each usrbin tool's config is managed only when that tool is on PATH.
-{{ range list "brewup" "cleanup" "dcp" }}
-{{-   if not (lookPath .) }}
-.config/usrbin/{{ . }}.toml
-{{-   end }}
-{{- end }}
 
 # Rex only puts its CLI on PATH inside Rex shells, so check for the app instead of lookPath.
 {{ if not (or (lookPath "rex") (stat "/Applications/Rex.app") (joinPath .chezmoi.homeDir "Applications/Rex.app" | stat)) }}

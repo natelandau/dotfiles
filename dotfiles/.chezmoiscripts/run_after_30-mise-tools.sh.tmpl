@@ -5,11 +5,7 @@
 
 header "Install/update mise-managed tools"
 
-# mise may have just been installed to ~/.local/bin, which is not yet on PATH
-# for this script, so resolve it explicitly.
-mise_bin="$(command -v mise || echo "${HOME}/.local/bin/mise")"
-
-if [[ ! -x ${mise_bin} ]]; then
+if ! mise_bin="$(command -v mise)"; then
     warning "mise is not installed; skipping mise-managed tools."
     _safeExit_ 0
 fi

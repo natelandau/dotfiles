@@ -318,58 +318,6 @@ _hasJQ_() {
 
 }
 
-_inArray_() {
-    # DESC:
-    #         Determine if a regex matches an array element.  Default is case sensitive.
-    #         Pass -i flag to ignore case.
-    # ARGS:
-    #         $1 (Required) - Value to search for
-    #         $2 (Required) - Array written as ${ARRAY[@]}
-    # OPTIONS:
-    #         -i (Optional) - Ignore case
-    #         -r (Optional) - Use regex
-    # OUTS:
-    #         0 if true
-    #         1 if untrue
-    # USAGE:
-    #         if _inArray_ "VALUE" "${ARRAY[@]}"; then ...
-    #         if _inArray_  -i "VALUE" "${ARRAY[@]}"; then ...
-    # CREDIT:
-    #         https://github.com/labbots/bash-utility
-
-    [[ $# -lt 2 ]] && fatal "Missing required argument to ${FUNCNAME[0]}"
-
-    local _use_regex=false
-    local opt
-    local OPTIND=1
-    while getopts ":iIrR" opt; do
-        case ${opt} in
-            i | I)
-                #shellcheck disable=SC2064
-                trap '$(shopt -p nocasematch)' RETURN # reset nocasematch when function exits
-                shopt -s nocasematch                  # Use case-insensitive regex
-                ;;
-            r | R)
-                _use_regex=true
-                ;;
-            *) fatal "Unrecognized option '${1}' passed to ${FUNCNAME[0]}. Exiting." ;;
-        esac
-    done
-    shift $((OPTIND - 1))
-
-    local _array_item
-    if ${_use_regex}; then
-        local _value="${1}"
-    else
-        local _value="^${1}$"
-    fi
-    shift
-    for _array_item in "$@"; do
-        [[ ${_array_item} =~ ${_value} ]] && return 0
-    done
-    return 1
-}
-
 _uvBinaryPath_() {
     # DESC:
     #         Determine the path to the 'uv' binary.
@@ -631,20 +579,21 @@ _githubLatestRelease_() {
     #         $1 (required) - Repository as owner/name
     # OUTS:
     #         0 when GitHub returned a release version, 1 otherwise
-    #         Sets LATEST_VERSION, IS_PRE_RELEASE, IS_DRAFT and RELEASE_NOTES
+    #         Sets LATEST_VERSION and RELEASE_NOTES. The latest-release endpoint never
+    #         returns a pre-release or draft, so callers need not check for one.
     # USAGE:
     #         _githubLatestRelease_ "astral-sh/uv" || _safeExit_ 0
 
     local _repository="${1}"
     local _tag
 
-    IFS=$'\t' read -r _tag IS_PRE_RELEASE IS_DRAFT RELEASE_NOTES < <(
+    IFS=$'\t' read -r _tag RELEASE_NOTES < <(
         curl -s "https://api.github.com/repos/${_repository}/releases/latest" \
-            | jq -r '[.tag_name, .prerelease, .draft, .html_url] | @tsv'
+            | jq -r '[.tag_name, .html_url] | @tsv'
     ) || true
     LATEST_VERSION="${_tag#v}"
 
-    debug "Latest ${_repository} release: ${LATEST_VERSION} (pre-release: ${IS_PRE_RELEASE:-}, draft: ${IS_DRAFT:-})"
+    debug "Latest ${_repository} release: ${LATEST_VERSION}"
 
     # A failed or rate-limited API call yields an empty or "null" version
     if [[ ! ${LATEST_VERSION} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -654,16 +603,17 @@ _githubLatestRelease_() {
 }
 {{- if eq .chezmoi.os "linux" }}
 
-_aptPackageInstalled_() {
+_aptInstalledPackages_() {
     # DESC:
-    #         Check whether an apt package is fully installed. `dpkg-query -l` also lists
-    #         removed packages whose config files remain, so check the status instead.
-    # ARGS:
-    #         $1 (required) - Package name
+    #         List fully installed apt packages in one query, so scripts can check many
+    #         packages without a dpkg-query per package. Removed packages whose config
+    #         files remain have another status and are left out. Prints nothing on a
+    #         Linux host without dpkg, such as Synology.
     # OUTS:
-    #         0 if installed, 1 otherwise
+    #         stdout: One package name per line
 
-    dpkg-query -W -f='${Status}' "${1}" 2>/dev/null | grep -q "install ok installed"
+    command -v dpkg-query &>/dev/null || return 0
+    dpkg-query -W -f='${db:Status-Status} ${Package}\n' 2>/dev/null | awk '$1 == "installed" { print $2 }'
 }
 
 _aptInstall_() {
@@ -681,9 +631,11 @@ _aptInstall_() {
     sudo apt-get install -y "$@"
 }
 {{- end }}
-{{- if and (eq .chezmoi.os "darwin") (ne .chezmoi.arch "amd64") }}
 
-# chezmoi's PATH predates a Homebrew installed earlier in the same apply, and each
-# script runs in its own process, so every script must find brew on its own
+# chezmoi's PATH predates tools installed earlier in the same apply (Homebrew, and
+# mise and uv in ~/.local/bin), and each script runs in its own process, so every
+# script must find them on its own
+_setPATH_ "${HOME}/.local/bin"
+{{- if and (eq .chezmoi.os "darwin") (ne .chezmoi.arch "amd64") }}
 _setPATH_ /opt/homebrew/bin /opt/homebrew/sbin
 {{- end }}

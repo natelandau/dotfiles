@@ -2,10 +2,6 @@
 # By default rip will move files to a tmp directory. To change this behavior, set RIP_GRAVEYARD to the desired directory.
 export RIP_GRAVEYARD="{{ .xdgDataDir }}/Trash"
 
-# Completions for zsh
-if [[ -n "${ZSH_NAME}" && ! -f "{{ .xdgDataDir }}/zsh/completions/_rip" ]] && command -v rip >/dev/null; then
-    mkdir -p "{{ .xdgDataDir }}/zsh/completions"
-    rip completions zsh >"{{ .xdgDataDir }}/zsh/completions/_rip"
-fi
+_cacheZshCompletion_ rip
 
 {{- end }}

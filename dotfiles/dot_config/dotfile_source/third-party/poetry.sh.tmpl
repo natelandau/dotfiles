@@ -1,10 +1,6 @@
 {{- if lookPath "poetry" -}}
 
-# Completions for zsh
-if [[ -n "${ZSH_NAME}" && ! -f "{{ .xdgDataDir }}/zsh/completions/_poetry" ]] && command -v poetry >/dev/null; then
-    mkdir -p "{{ .xdgDataDir }}/zsh/completions"
-    poetry completions zsh >"{{ .xdgDataDir }}/zsh/completions/_poetry"
-fi
+_cacheZshCompletion_ poetry
 
 function with_no_poetry() {
     # Prefixing any command with 'wnp' runs it outside the virtualenv if a virtualenv is active.

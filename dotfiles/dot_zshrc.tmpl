@@ -58,7 +58,7 @@ if [ -d "{{ .xdgDataDir }}/zsh/zsh-completions/src" ]; then
 fi
 
 {{ if and (eq .chezmoi.os "darwin") (lookPath "brew") -}}
-fpath+="{{ output "brew" "--prefix" | trim }}/share/zsh/site-functions"
+fpath+="{{ if eq .chezmoi.arch "arm64" }}/opt/homebrew{{ else }}/usr/local{{ end }}/share/zsh/site-functions"
 {{- end }}
 
 # Load Completions

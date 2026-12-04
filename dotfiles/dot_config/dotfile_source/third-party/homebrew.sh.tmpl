@@ -20,18 +20,21 @@ _prependPath_ \
 
 
 # Link libpq if installed and postgresql is not
-if [[ -d "{{ $brewPrefix }}/opt/libpq/bin" ]] && [[ ! -d "{{ $brewPrefix }}/opt/postgresql/bin" ]]; then
-        PATH="{{ $brewPrefix }}/opt/libpq/bin:${PATH}"
+if [[ ! -d "{{ $brewPrefix }}/opt/postgresql/bin" ]]; then
+    _prependPath_ "{{ $brewPrefix }}/opt/libpq/bin"
 fi
 
 
 # brew shellenv's output is fixed per shell, so it is captured at apply time.
 # brew prints nothing when PATH already starts with its directories, so it runs
-# with a minimal PATH to always get the full output.
-if [[ -n ${ZSH_NAME} ]]; then
-{{ output "/usr/bin/env" "PATH=/usr/bin:/bin" (joinPath $brewPrefix "bin/brew") "shellenv" "zsh" | trim | indent 4 }}
-else
-{{ output "/usr/bin/env" "PATH=/usr/bin:/bin" (joinPath $brewPrefix "bin/brew") "shellenv" "bash" | trim | indent 4 }}
+# with a minimal PATH to always get the full output. The guard repeats brew's own
+# check at shell start, so nested shells don't stack duplicate PATH entries.
+if [[ "${PATH}:" != "{{ $brewPrefix }}/bin:{{ $brewPrefix }}/sbin:"* ]]; then
+    if [[ -n ${ZSH_NAME} ]]; then
+{{ output "/usr/bin/env" "PATH=/usr/bin:/bin" (joinPath $brewPrefix "bin/brew") "shellenv" "zsh" | trim | indent 8 }}
+    else
+{{ output "/usr/bin/env" "PATH=/usr/bin:/bin" (joinPath $brewPrefix "bin/brew") "shellenv" "bash" | trim | indent 8 }}
+    fi
 fi
 
 

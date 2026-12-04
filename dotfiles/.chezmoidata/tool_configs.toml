@@ -7,20 +7,23 @@
 # they must only define aliases, functions, or variables, never run a command.
 
 [tool_configs]
+brewup = [".config/usrbin/brewup.toml"]
 chezmoi = [".config/dotfile_source/third-party/chezmoi.sh"]
 claude = [
     ".claude",
     ".config/ccstatusline",
+    ".config/dotfile_source/third-party/claude-code.sh",
     ".config/dotfile_source/third-party/ollama.sh",
 ]
+cleanup = [".config/usrbin/cleanup.toml"]
 cscli = [".config/dotfile_source/third-party/crowdsec.sh"]
 cursor = [".cursor", "Library/Application Support/Cursor"]
+dcp = [".config/usrbin/dcp.toml"]
 gate-cache = [".config/dotfile_source/third-party/gate_cache.sh"]
 ghostty = [".config/ghostty", ".config/dotfile_source/third-party/ghostty.sh"]
 halp = [".config/halp"]
 mise = [".config/mise"]
 nd = [".config/nd"]
-neatfile = [".config/dotfile_source/third-party/neatfile.sh"]
 npm = [".config/npm"]
 purger = [".config/purger"]
 tailscale = [".config/dotfile_source/third-party/tailscale.sh"]

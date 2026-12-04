@@ -35,26 +35,25 @@ fi
 {{ end }}
 
 {{ with .packages.mise.to_remove }}
-# mise may have just been installed to ~/.local/bin, which is not yet on PATH
-mise_bin="$(command -v mise || echo "${HOME}/.local/bin/mise")"
-if [[ -x ${mise_bin} ]]; then
+if command -v mise >/dev/null; then
 {{-   range $tool := . }}
-    if [[ -n "$("${mise_bin}" ls --installed {{ $tool | quote }} 2>/dev/null)" ]]; then
+    if [[ -n "$(mise ls --installed {{ $tool | quote }} 2>/dev/null)" ]]; then
         did_remove_package=true
-        "${mise_bin}" uninstall --all {{ $tool | quote }} || warning {{ printf "mise could not uninstall %s; remove it with 'mise uninstall --all %s'" $tool $tool | quote }}
+        mise uninstall --all {{ $tool | quote }} || warning {{ printf "mise could not uninstall %s; remove it with 'mise uninstall --all %s'" $tool $tool | quote }}
     fi
 {{-   end }}
 fi
 {{ end }}
 
 {{- if eq .chezmoi.os "linux" }}
-    # Remove apt packages listed in packages.apt.to_remove (e.g. tools migrated to mise).
-    {{- range $package := .packages.apt.to_remove }}
-    if _aptPackageInstalled_ {{ $package | quote }}; then
-        did_remove_package=true
-        sudo apt-get remove -y {{ $package | quote }}
-    fi
-    {{- end }}
+# Remove apt packages listed in packages.apt.to_remove (e.g. tools migrated to mise).
+installed_apt_packages="$(_aptInstalledPackages_)"
+{{- range $package := .packages.apt.to_remove }}
+if grep -qxF {{ $package | quote }} <<<"${installed_apt_packages}"; then
+    did_remove_package=true
+    sudo apt-get remove -y {{ $package | quote }}
+fi
+{{- end }}
 
     # Drop the eza custom apt repo + keyring now that eza is managed by mise on Linux.
     if [[ -f /etc/apt/sources.list.d/gierens.list || -f /etc/apt/keyrings/gierens.gpg ]]; then

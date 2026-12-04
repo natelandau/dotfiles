@@ -50,6 +50,17 @@ explain() {
     fi
 }
 
+_cacheZshCompletion_() {
+    # Write a tool's zsh completion file once, from `<tool> completions zsh`, so zsh
+    # loads it from the completions folder on later starts
+    local tool="$1"
+    local file="${XDG_DATA_HOME}/zsh/completions/_${tool}"
+    [[ -n "${ZSH_NAME:-}" && ! -f "${file}" ]] || return 0
+    command -v "${tool}" >/dev/null || return 0
+    mkdir -p "${file%/*}"
+    "${tool}" completions zsh >"${file}"
+}
+
 md5Check() {
     # DESC:	 Compares an md5 hash to the md5 hash of a file
     # ARGS:	 None

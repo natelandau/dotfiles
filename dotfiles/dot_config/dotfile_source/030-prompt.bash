@@ -1,53 +1,37 @@
 # shellcheck disable=SC2034,SC2154
 
 _promptGit_() {
-    local s=''
-    local branchName=''
+    # Print " on <branch> [flags]" for the prompt from one `git status` call, since
+    # this runs before every prompt. Flags: + staged, ! unstaged, ? untracked, $ stashed
+    local status_output line head='' oid='' staged='' unstaged='' untracked='' stashed='' flags
 
-    # Check if the current directory is in a Git repository.
-    if git rev-parse --is-inside-work-tree &>/dev/null; then
-        # check if the current directory is in .git before running git checks
+    # --no-optional-locks keeps the prompt from taking index.lock, which would make
+    # a git command running at the same moment in another process fail
+    status_output="$(git --no-optional-locks status --porcelain=v2 --branch --show-stash --ignore-submodules 2>/dev/null)" || return 0
 
-        if [ "$(git rev-parse --is-inside-git-dir 2>/dev/null)" == 'false' ]; then
+    while IFS= read -r line; do
+        case ${line} in
+            '# branch.head '*) head="${line#'# branch.head '}" ;;
+            '# branch.oid '*) oid="${line#'# branch.oid '}" ;;
+            '# stash '*) stashed='$' ;;
+            '1 '* | '2 '*)
+                [[ ${line:2:1} != . ]] && staged='+'
+                [[ ${line:3:1} != . ]] && unstaged='!'
+                ;;
+            'u '*)
+                staged='+'
+                unstaged='!'
+                ;;
+            '? '*) untracked='?' ;;
+        esac
+    done <<<"${status_output}"
 
-            # Ensure the index is up to date.
-            git update-index --really-refresh -q &>/dev/null
+    [[ ${head} == '(detached)' ]] && head="${oid:0:7}"
+    flags="${staged}${unstaged}${untracked}${stashed}"
+    [[ -n ${flags} ]] && flags=" [${flags}]"
 
-            # Check for uncommitted changes in the index.
-            if ! git diff --quiet --ignore-submodules --cached; then
-                s+='+'
-            fi
-
-            # Check for unstaged changes.
-            if ! git diff-files --quiet --ignore-submodules --; then
-                s+='!'
-            fi
-
-            # Check for untracked files.
-            if [ -n "$(git ls-files --others --exclude-standard)" ]; then
-                s+='?'
-            fi
-
-            # Check for stashed files.
-            if git rev-parse --verify refs/stash &>/dev/null; then
-                s+='$'
-            fi
-        fi
-
-        # Get the short symbolic ref.
-        # If HEAD isn’t a symbolic ref, get the short SHA for the latest commit
-        # Otherwise, just give up.
-        branchName="$(git symbolic-ref --quiet --short HEAD 2>/dev/null \
-            || git rev-parse --short HEAD 2>/dev/null \
-            || echo '(unknown)')"
-
-        [ -n "${s}" ] && s=" [${s}]"
-
-        # \001 and \002 mark the color codes as zero-width, like \[ \] in PS1
-        printf '\001%s\002 on \001%s\002%s' "${white}" "${purple}" "${branchName}${s}"
-    else
-        return
-    fi
+    # \001 and \002 mark the color codes as zero-width, like \[ \] in PS1
+    printf '\001%s\002 on \001%s\002%s' "${white}" "${purple}" "${head}${flags}"
 }
 
 export PS1="\[$white\]________________________________________________________________________________\n| \

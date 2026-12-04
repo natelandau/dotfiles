@@ -10,9 +10,14 @@ packages=(
 
 header "Installing packages with apt"
 
+declare -A installed=()
+while IFS= read -r package; do
+    installed["${package}"]=1
+done < <(_aptInstalledPackages_)
+
 missing=()
 for package in "${packages[@]}"; do
-    if _aptPackageInstalled_ "${package}"; then
+    if [[ -n ${installed["${package}"]:-} ]]; then
         info "Package ${package} is already installed"
     else
         missing+=("${package}")

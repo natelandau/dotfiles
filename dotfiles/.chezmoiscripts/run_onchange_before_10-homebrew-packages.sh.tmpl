@@ -20,23 +20,25 @@ casks=(
 
 header "Install Homebrew packages"
 
-# Newline-separated strings, since an empty array would make _inArray_ fail on a new Mac
-installed_formulae="$(brew list --formula -1)"
-installed_casks="$(brew list --cask -1)"
+_missingPackages_() {
+    # Print each package named after $1 that is not in $1, a newline-separated list
+    local installed="$1"
+    shift
+    [[ $# -gt 0 ]] || return 0
+    printf '%s\n' "$@" | grep -vixF -f <(printf '%s\n' "${installed}") || true
+}
 
 missing_formulae=()
-for formula in "${formulae[@]}"; do
-    if ! grep -qixF "${formula}" <<<"${installed_formulae}"; then
-        missing_formulae+=("${formula}")
-    fi
-done
+while IFS= read -r formula; do
+    missing_formulae+=("${formula}")
+done < <(_missingPackages_ "$(brew list --formula -1)" "${formulae[@]}")
 
+# ${array[@]+...} keeps an empty array (casks in CI) from tripping nounset in
+# macOS's bash 3.2, which runs this script before Homebrew's bash is on PATH
 missing_casks=()
-for cask in "${casks[@]}"; do
-    if ! grep -qixF "${cask}" <<<"${installed_casks}"; then
-        missing_casks+=("${cask}")
-    fi
-done
+while IFS= read -r cask; do
+    missing_casks+=("${cask}")
+done < <(_missingPackages_ "$(brew list --cask -1)" ${casks[@]+"${casks[@]}"})
 
 if [[ ${#missing_formulae[@]} -eq 0 && ${#missing_casks[@]} -eq 0 ]]; then
     success "Homebrew packages already installed"
@@ -47,7 +49,7 @@ brew update
 
 BREW_DIR="$(brew --prefix)/bin"
 formulae_to_install=()
-for formula in "${missing_formulae[@]}"; do
+for formula in ${missing_formulae[@]+"${missing_formulae[@]}"}; do
     if [[ ! -e "${BREW_DIR}/${formula}" ]]; then
         formulae_to_install+=("${formula}")
     fi
@@ -58,7 +60,7 @@ if [[ ${#formulae_to_install[@]} -gt 0 ]]; then
 fi
 
 # https://github.com/microsoft/Git-Credential-Manager-for-Mac-and-Linux/blob/master/Install.md
-if [[ " ${missing_formulae[*]} " == *" git-credential-manager "* ]]; then
+if [[ " ${missing_formulae[*]:-} " == *" git-credential-manager "* ]]; then
     git-credential-manager install
 fi
 

@@ -33,14 +33,10 @@ if [[ ${CURRENT_VERSION} == "${LATEST_VERSION}" ]]; then
     _safeExit_ 0
 fi
 
-if [[ ${IS_PRE_RELEASE} == "true" || ${IS_DRAFT} == "true" ]]; then
-    notice "Latest version is a pre-release or draft. Skipping update."
-    _safeExit_ 0
-fi
 
 notice "Update ${PACKAGE_NAME} to ${LATEST_VERSION}"
 # A Homebrew-installed uv can't self-update, so the install location picks the updater
-if command -v brew &>/dev/null && [[ ${UV_PATH} == "$(brew --prefix)"/* ]]; then
+if command -v brew &>/dev/null && [[ ${UV_PATH} == "${HOMEBREW_PREFIX:-/opt/homebrew}"/* ]]; then
     brew upgrade uv
 else
     "${UV_PATH}" self update || warning "uv self update failed for ${UV_PATH}; reinstall uv"
