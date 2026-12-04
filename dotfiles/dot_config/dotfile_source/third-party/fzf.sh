@@ -1,36 +1,35 @@
-# Load fzf
-if command -v fzf >/dev/null && [[ -n ${ZSH_NAME} ]]; then
-    fzf_version_minor=$(fzf --version | awk '{print $1}' | cut -d. -f2)
+if command -v fzf >/dev/null; then
+    # Load fzf
+    if [[ -n ${ZSH_NAME} ]]; then
+        fzf_version_minor=$(fzf --version | awk '{print $1}' | cut -d. -f2)
 
-    if [[ $fzf_version_minor -ge 47 ]]; then
-        eval "$(fzf --zsh)"
-    elif [ -f "/usr/share/doc/fzf/examples/key-bindings.zsh" ]; then
-        source /usr/share/doc/fzf/examples/key-bindings.zsh
+        if [[ $fzf_version_minor -ge 47 ]]; then
+            eval "$(fzf --zsh)"
+        elif [ -f "/usr/share/doc/fzf/examples/key-bindings.zsh" ]; then
+            source /usr/share/doc/fzf/examples/key-bindings.zsh
 
-        if [ -f "/usr/share/doc/fzf/examples/completion.zsh" ]; then
-            source /usr/share/doc/fzf/examples/completion.zsh
+            if [ -f "/usr/share/doc/fzf/examples/completion.zsh" ]; then
+                source /usr/share/doc/fzf/examples/completion.zsh
+            fi
+        fi
+        unset fzf_version_minor
+
+        # fzf binds Ctrl-R to its own history widget, which clobbers atuin's binding
+        # (atuin.sh loads before fzf.sh alphabetically). Restore atuin's Ctrl-R.
+        if command -v atuin >/dev/null; then
+            bindkey '^r' _atuin_search_widget
+        fi
+
+    elif [[ -n ${BASH} ]]; then
+        eval "$(fzf --bash)"
+
+        # Restore atuin's Ctrl-R binding that `fzf --bash` overrides (see above).
+        if command -v atuin >/dev/null; then
+            bind -x '"\C-r": __atuin_history'
         fi
     fi
 
-    # fzf binds Ctrl-R to its own history widget, which clobbers atuin's binding
-    # (atuin.sh loads before fzf.sh alphabetically). Restore atuin's Ctrl-R.
-    if [[ "$(command -v atuin)" ]]; then
-        bindkey '^r' _atuin_search_widget
-    fi
-
-elif command -v fzf >/dev/null && [[ -n ${BASH} ]]; then
-    eval "$(fzf --bash)"
-
-    # Restore atuin's Ctrl-R binding that `fzf --bash` overrides (see above).
-    if [[ "$(command -v atuin)" ]]; then
-        bind -x '"\C-r": __atuin_history'
-    fi
-fi
-
-# Configure fzf
-if command -v fzf >/dev/null; then
-    # Preferred implementation requires fd, bat, and eza to be installed
-
+    # Configure fzf. Preferred implementation requires fd, bat, and eza to be installed
     if command -v fd >/dev/null && command -v bat >/dev/null && command -v eza >/dev/null; then
         show_file_or_dir_preview="if [ -d {} ]; then eza --tree --color=always {} | head -200; else bat -n --color=always --line-range :500 {}; fi"
 
@@ -65,5 +64,4 @@ if command -v fzf >/dev/null; then
             esac
         }
     fi
-
 fi

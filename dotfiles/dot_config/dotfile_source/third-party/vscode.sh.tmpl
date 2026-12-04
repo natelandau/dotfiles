@@ -1,12 +1,17 @@
 {{- if lookPath "code" -}}
 
 # https://code.visualstudio.com/docs/terminal/shell-integration#_automatic-script-injection
-
-if [[ -n ${ZSH_NAME} ]]; then
-    [[ $TERM_PROGRAM == "vscode" ]] && . "$(code --locate-shell-integration-path zsh)"
-fi
-if [[ -n ${BASH} ]]; then
-    [[ $TERM_PROGRAM == "vscode" ]] && . "$(code --locate-shell-integration-path bash)"
+# The script paths are looked up at apply time, since starting the code CLI is slow.
+# A VS Code update can move them, so each is checked before sourcing.
+if [[ $TERM_PROGRAM == "vscode" ]]; then
+    if [[ -n ${ZSH_NAME} ]]; then
+        _vscodeIntegration={{ output "code" "--locate-shell-integration-path" "zsh" | trim | quote }}
+    elif [[ -n ${BASH} ]]; then
+        _vscodeIntegration={{ output "code" "--locate-shell-integration-path" "bash" | trim | quote }}
+    fi
+    # shellcheck disable=SC1090
+    [[ -f "${_vscodeIntegration:-}" ]] && . "${_vscodeIntegration}"
+    unset _vscodeIntegration
 fi
 
 {{- end }}

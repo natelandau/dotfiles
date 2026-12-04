@@ -57,10 +57,8 @@ if [ -d "{{ .xdgDataDir }}/zsh/zsh-completions/src" ]; then
     fpath+={{ .xdgDataDir }}/zsh/zsh-completions/src
 fi
 
-{{ if eq .chezmoi.os "darwin" -}}
-if type brew &>/dev/null; then
-    fpath+="$(brew --prefix)/share/zsh/site-functions"
-fi
+{{ if and (eq .chezmoi.os "darwin") (lookPath "brew") -}}
+fpath+="{{ output "brew" "--prefix" | trim }}/share/zsh/site-functions"
 {{- end }}
 
 # Load Completions
@@ -81,12 +79,10 @@ configFileLocations=(
 
 for configFileLocation in "${configFileLocations[@]}"; do
     if [ -d "${configFileLocation}" ]; then
-        while read -r configFile; do
+        # Top-level files sort before third-party/, since their names start with digits
+        for configFile in "${configFileLocation}"/{*,*/*}.(zsh|sh)(N.on); do
             source "${configFile}"
-        done < <(find "${configFileLocation}" \
-            -maxdepth 2 \
-            -type f \
-            \( -name '*.zsh' -o -name '*.sh' \) | sort)
+        done
     fi
 done
 

@@ -30,8 +30,7 @@ alias top="btm" # Prefer `bottom` over `top`
 alias cat="bat" # Prefer `bat` over `cat`
 {{- end }}
 
-{{- if lookPath "dig" }}
-{{- else if lookPath "drill" }}
+{{- if and (not (lookPath "dig")) (lookPath "drill") }}
 alias dig='drill'
 {{ end }}
 

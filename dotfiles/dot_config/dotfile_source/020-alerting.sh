@@ -59,3 +59,19 @@ header() { _alert_ header "==== ${1} ====" "${2:-}"; }
 die() { _alert_ fatal "${1}" "${2:-}"; }
 fatal() { _alert_ fatal "${1}" "${2:-}"; }
 debug() { _alert_ debug "${1}" "${2:-}"; }
+
+_confirm_() {
+    # Ask a yes/no question until the answer is Y or N, so callers can branch on the
+    # return code: 0 for yes, 1 for no
+    local answer
+    while true; do
+        printf '%s [Y/N] ' "$1"
+        # End of input (Ctrl-D) counts as no, instead of re-asking forever
+        read -r answer || return 1
+        case "${answer}" in
+            [yY]) return 0 ;;
+            [nN]) return 1 ;;
+            *) printf '%s\n' "Please enter Y or N" ;;
+        esac
+    done
+}

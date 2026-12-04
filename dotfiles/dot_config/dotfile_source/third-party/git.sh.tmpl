@@ -18,14 +18,10 @@ alias dirtyrepos="dirty_repos"
 
 ga() { git add "${@:-.}"; } # Add file (default: all)
 
-HASH="%C(always,yellow)%h%C(always,reset)"
-RELATIVE_TIME="%C(always,green)%ar%C(always,reset)"
-AUTHOR="%C(always,bold blue)%an%C(always,reset)"
-REFS="%C(always,red)%d%C(always,reset)"
-SUBJECT="%s"
-
-FORMAT="$HASH $RELATIVE_TIME{$AUTHOR{$REFS $SUBJECT"
-
+_git_main_branch_() {
+    # Print the default branch of origin, for functions that switch to or compare against it
+    git remote show origin | sed -n 's/.*HEAD branch: //p'
+}
 
 applyignore() {
     # DESC:   Applies changes to the git .ignorefile after the files mentioned were already committed to the repo
@@ -34,74 +30,34 @@ applyignore() {
 
 rollback() {
     # DESC:	  Resets the current HEAD to specified commit
-    # USAGE:  gitRollback <commit>
+    # USAGE:  rollback <commit>
 
-    _is_clean_() {
-        if [[ $(git diff --shortstat 2>/dev/null | tail -n1) != "" ]]; then
-            echo "Your branch is dirty, please commit your changes"
-            return 1
-        fi
-        return 0
-    }
+    if [[ -z ${1:-} ]]; then
+        printf '%s\n' "Usage: rollback <commit>" >&2
+        return 1
+    fi
+    if ! git rev-parse --is-inside-work-tree &>/dev/null; then
+        printf '%s\n' "you're currently not in a git repository" >&2
+        return 1
+    fi
+    # Compare against HEAD so staged changes also count as dirty
+    if ! git diff --quiet HEAD; then
+        printf '%s\n' "Your branch is dirty, please commit your changes" >&2
+        return 1
+    fi
+    if ! git rev-parse --verify --quiet "${1}^{commit}" >/dev/null; then
+        printf '%s\n' "Commit ${1} does not exist" >&2
+        return 1
+    fi
 
-    _commit_exists_() {
-        git rev-list --quiet "$1"
-        status=$?
-        if [ $status -ne 0 ]; then
-            echo "Commit ${1} does not exist"
-            return 1
-        fi
-        return 0
-    }
+    _confirm_ "WARNING: This will change your history and move the current HEAD back to commit ${1}, continue?" || return 0
 
-    _keep_changes_() {
-        while true; do
-            printf "Do you want to keep all changes from rolled back revisions in your working tree? [Y/N]"
-            read -r RESP
-            case $RESP in
-
-                [yY])
-                    echo "Rolling back to commit ${1} with unstaged changes"
-                    git reset "$1"
-                    break
-                    ;;
-                [nN])
-                    echo "Rolling back to commit ${1} with a clean working tree"
-                    git reset --hard "$1"
-                    break
-                    ;;
-                *)
-                    echo "Please enter Y or N"
-                    ;;
-            esac
-        done
-    }
-
-    if [ -n "$(git symbolic-ref HEAD 2>/dev/null)" ]; then
-        if _is_clean_; then
-            if _commit_exists_ "$1"; then
-
-                while true; do
-                    printf "WARNING: This will change your history and move the current HEAD back to commit %s, continue? [Y/N]" "${1}"
-                    read -r RESP
-                    case $RESP in
-
-                        [yY])
-                            _keep_changes_ "$1"
-                            break
-                            ;;
-                        [nN])
-                            break
-                            ;;
-                        *)
-                            echo "Please enter Y or N"
-                            ;;
-                    esac
-                done
-            fi
-        fi
+    if _confirm_ "Do you want to keep all changes from rolled back revisions in your working tree?"; then
+        printf '%s\n' "Rolling back to commit ${1} with unstaged changes"
+        git reset "$1"
     else
-        echo "you're currently not in a git repository"
+        printf '%s\n' "Rolling back to commit ${1} with a clean working tree"
+        git reset --hard "$1"
     fi
 }
 
@@ -117,8 +73,9 @@ gurl() {
 gnuke() {
     # DESC:		Nuke everything in local and reset from origin
     git fetch --all
-    ORIGIN_HEAD=$(git remote show origin | grep --color=never -Po 'HEAD branch:\K[^"]*' | sed 's/ //g')
-    CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD | sed 's/ //g')
+    local ORIGIN_HEAD CURRENT_BRANCH
+    ORIGIN_HEAD=$(_git_main_branch_)
+    CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
 
     if [[ ${ORIGIN_HEAD} == "${CURRENT_BRANCH}" ]]; then
         git reset --hard origin/"${CURRENT_BRANCH}"
@@ -141,9 +98,7 @@ alias pmb="gx done"
 alias fb="gx feat"
 alias gs="gx status"
 alias gl="gx log -c 20"
-{{- end }}
-
-{{ if not (lookPath "gx") -}}
+{{- else -}}
 alias gs='git --no-pager status -s --untracked-files=all --branch' # Git status
 alias gl='git log --pretty=format:"%C(yellow)%h %C(cyan)%ad%Cred%d %Creset%s%Cblue [%cn]" --decorate --date=short' # A nicer Git Log
 purge_merged_branches() {
@@ -157,7 +112,7 @@ purge_merged_branches() {
     local -a gone_branches=()
     local gone_branch
     local count=0
-    main_branch=$(git remote show origin | grep 'HEAD branch' | awk '{print $3;}')
+    main_branch=$(_git_main_branch_)
     git fetch -p
     git checkout "${main_branch}"
     if command -v pull >/dev/null; then
@@ -218,7 +173,7 @@ feature_branch() {
     local today
     local username
     local additional_path
-    main_branch=$(git remote show origin | grep 'HEAD branch' | awk '{print $3;}')
+    main_branch=$(_git_main_branch_)
     today=$(date +%Y-%m-%d)
     username=$(printf "%s" "${USER}" | tr '[:upper:]' '[:lower:]')
 

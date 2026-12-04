@@ -15,29 +15,30 @@ alias numfiles='echo $(ls -1 | wc -l)' # Count of non-hidden files in current di
 
 ####################### LIST DIRECTORY CONTENTS #######################
 {{- if lookPath "eza" }}
+{{- $ezaGit := ternary "" " --git" (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) }}
 # List filenames on one line
-alias ls='eza --icons=auto {{- if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) }} --git{{ end }}'
+alias ls='eza --icons=auto {{- $ezaGit }}'
 
 # List filenames with long format
-alias l='eza -l --classify=auto --icons=auto {{- if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) }} --git{{ end }}'
+alias l='eza -l --classify=auto --icons=auto {{- $ezaGit }}'
 
 # List all files
-alias ll='eza -lah --classify=auto --icons=auto {{- if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) }} --git{{ end }}'
+alias ll='eza -lah --classify=auto --icons=auto {{- $ezaGit }}'
 
 # List all files with directory sizes
-alias lls='eza -lah --classify=auto --icons=auto --total-size {{- if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) }} --git{{ end }}'
+alias lls='eza -lah --classify=auto --icons=auto --total-size {{- $ezaGit }}'
 
 # List all files with directory sizes, sorted by size
-alias lss='eza -lah --classify=auto --sort=size --icons=auto --total-size {{- if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) }} --git{{ end }}'
+alias lss='eza -lah --classify=auto --sort=size --icons=auto --total-size {{- $ezaGit }}'
 
 # List files by last modified
 alias llmm='ll --sort=modified'
 
 # List files with attributes
-alias la='eza -lbhHigUmuSa --icons=auto {{- if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) }} --git{{ end }}'
+alias la='eza -lbhHigUmuSa --icons=auto {{- $ezaGit }}'
 
 # List files with extended attributes
-alias lx='eza -lbhHigUmuSa@ --icons=auto {{- if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) }} --git{{ end }}'
+alias lx='eza -lbhHigUmuSa@ --icons=auto {{- $ezaGit }}'
 
 # List files in a tree view
 alias lt='eza --tree --level=2 --icons=auto'

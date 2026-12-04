@@ -23,14 +23,13 @@ configFileLocations=(
 
 for configFileLocation in "${configFileLocations[@]}"; do
     if [ -d "${configFileLocation}" ]; then
-        while read -r configFile; do
-            # shellcheck disable=SC1090
-            source "${configFile}"
-        done < <(find "${configFileLocation}" \
-            -maxdepth 2 \
-            -type f \
-            \( -name '*.bash' -o -name '*.sh' \) \
-            | sort)
+        # Top-level files sort before third-party/, since their names start with digits
+        for configFile in "${configFileLocation}"/* "${configFileLocation}"/*/*; do
+            if [[ -f "${configFile}" && ("${configFile}" == *.sh || "${configFile}" == *.bash) ]]; then
+                # shellcheck disable=SC1090
+                source "${configFile}"
+            fi
+        done
     fi
 done
 

@@ -56,8 +56,6 @@ md5Check() {
     # OUTS:	 None
     # USAGE: md5Check <md5> <filename>
 
-    local opt
-    local OPTIND=1
     local md5="$1"
     local file="$2"
 
@@ -289,31 +287,19 @@ escape() {
     printf "%s" "${@}" | sed 's/[]\.|$(){}?+*^]/\\&/g'
 }
 
-htmldecode() {
-    # DESC:		Decode HTML entities in a string
-    # USAGE:	htmlDecode <string>
-
-    local sedLocation
-    sedLocation="{{ .xdgDataDir }}/sed/htmlDecode.sed"
-    if [ -f "${sedLocation}" ]; then
-        echo "${1}" | sed -f "${sedLocation}"
+_sedTranslate_() {
+    # Run a string through one of the sed translation files that ship with these dotfiles
+    local sedLocation="{{ .xdgDataDir }}/sed/$1"
+    if [[ -f "${sedLocation}" ]]; then
+        printf '%s\n' "$2" | sed -f "${sedLocation}"
     else
-        echo "error. Could not find sed translation file"
+        printf '%s\n' "error. Could not find sed translation file ${sedLocation}" >&2
+        return 1
     fi
 }
 
-htmlencode() {
-    # DESC:		Encode characters in a string to HTML
-    # USAGE:	htmlEncode <string>
-
-    local sedLocation
-    sedLocation="{{ .xdgDataDir }}/sed/htmlEncode.sed"
-    if [ -f "${sedLocation}" ]; then
-        echo "${1}" | sed -f "${sedLocation}"
-    else
-        echo "error. Could not find sed translation file"
-    fi
-}
+htmldecode() { _sedTranslate_ htmlDecode.sed "$1"; } # Decode HTML entities in a string
+htmlencode() { _sedTranslate_ htmlEncode.sed "$1"; } # Encode characters in a string to HTML
 
 urlencode() {
     # DESC:		Encode a URL

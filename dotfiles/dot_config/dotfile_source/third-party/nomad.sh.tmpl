@@ -3,12 +3,11 @@
 alias drain-node='nomad node drain -enable -yes -self'
 alias start-node='nomad node drain -disable -yes -self'
 
-nomadExecutable="$(command -v nomad)"
 if [[ -n ${BASH} ]]; then
-    complete -C "${nomadExecutable}" nomad
+    complete -C {{ lookPath "nomad" | quote }} nomad
 elif [[ -n ${ZSH_NAME} ]]; then
     autoload -U +X bashcompinit && bashcompinit
-    complete -o nospace -C "${nomadExecutable}" nomad
+    complete -o nospace -C {{ lookPath "nomad" | quote }} nomad
 fi
 
 if ! pgrep nomad &>/dev/null; then

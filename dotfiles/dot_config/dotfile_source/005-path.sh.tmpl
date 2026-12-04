@@ -1,28 +1,27 @@
-# Build PATH
-_myPaths=(
-    "${HOME}/.local/bin"
-    "/usr/local/bin"
-    "/opt/homebrew/bin"
-    "/home/linuxbrew/.linuxbrew/bin"
-    "/home/linuxbrew/.linuxbrew/sbin"
-    "{{ .directories.user_bin_dir }}"
-    "{{ .xdgDataDir }}/cargo/bin"
-    # atuin's standalone installer, for hosts without a packaged atuin
-    "${HOME}/.atuin/bin"
-    "/snap/bin"
-    # mise shims, so mise-managed tools are on PATH before third-party init files
-    # load (e.g. atuin.sh, which runs before mise.sh activates mise interactively)
-    "{{ .xdgDataDir }}/mise/shims"
-)
-
-for _path in "${_myPaths[@]}"; do
-    if [[ -d ${_path} ]]; then
-        # Prepend only if not already present (fork-free membership test)
+_prependPath_() {
+    # Prepend each existing directory to PATH unless PATH already has it, so
+    # files loaded later can add directories without duplicating entries
+    local _path
+    for _path in "$@"; do
+        [[ -d "${_path}" ]] || continue
         case ":${PATH}:" in
             *":${_path}:"*) ;;
             *) PATH="${_path}:${PATH}" ;;
         esac
-    fi
-done
+    done
+}
 
-unset _myPaths _path
+# ~/.atuin/bin is atuin's standalone installer, for hosts without a packaged atuin.
+# The mise shims put mise-managed tools on PATH before third-party files load
+# (atuin.sh runs before mise.sh activates mise interactively).
+_prependPath_ \
+    "${HOME}/.local/bin" \
+    "/usr/local/bin" \
+    "/opt/homebrew/bin" \
+    "/home/linuxbrew/.linuxbrew/bin" \
+    "/home/linuxbrew/.linuxbrew/sbin" \
+    "{{ .directories.user_bin_dir }}" \
+    "{{ .xdgDataDir }}/cargo/bin" \
+    "${HOME}/.atuin/bin" \
+    "/snap/bin" \
+    "{{ .xdgDataDir }}/mise/shims"

@@ -1,4 +1,4 @@
-if [ "$(command -v atuin)" ]; then
+if command -v atuin >/dev/null; then
     if [[ -n ${ZSH_NAME} ]]; then
         export ATUIN_NOBIND="true"
         eval "$(atuin init zsh)"

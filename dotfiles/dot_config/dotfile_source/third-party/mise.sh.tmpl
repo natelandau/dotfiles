@@ -1,9 +1,5 @@
-if [[ "$(command -v mise)" ]]; then
+if command -v mise >/dev/null; then
     # Activate mise for interactive shells so it manages tool versions and PATH.
     # Non-interactive shells rely on the shims dir added in 005-path.sh.tmpl.
-    if [[ -n ${ZSH_NAME} ]]; then
-        eval "$(mise activate zsh)"
-    elif [[ -n ${BASH} ]]; then
-        eval "$(mise activate bash)"
-    fi
+    eval "$(mise activate "${ZSH_NAME:-bash}")"
 fi

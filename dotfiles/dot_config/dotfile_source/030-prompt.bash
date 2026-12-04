@@ -43,7 +43,8 @@ _promptGit_() {
 
         [ -n "${s}" ] && s=" [${s}]"
 
-        echo -e "${branchName}${s}"
+        # \001 and \002 mark the color codes as zero-width, like \[ \] in PS1
+        printf '\001%s\002 on \001%s\002%s' "${white}" "${purple}" "${branchName}${s}"
     else
         return
     fi
@@ -51,7 +52,6 @@ _promptGit_() {
 
 export PS1="\[$white\]________________________________________________________________________________\n| \
 \[${bold}${purple}\]\u \[$white\]at \[$yellow\]\h \
-\[$white\]in \[$green\]\w\[$white\]\$([[ -n \$(git branch 2> /dev/null) ]] && echo \" on \")\
-\[$purple\]\$(_promptGit_)\[$white\]\[$reset\] \
+\[$white\]in \[$green\]\w\$(_promptGit_)\[$white\]\[$reset\] \
 \n\[$white\]| =>\[$reset\] "
 export PS2="\[$white\]→ \[$reset\]"

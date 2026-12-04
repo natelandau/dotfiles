@@ -5,11 +5,8 @@ setopt append_history # this is default, but set for share_history
 setopt auto_cd        # cd by typing directory name if it's not a command
 setopt auto_list      # automatically list choices on ambiguous completion
 setopt auto_menu      # show completion menu on successive tab press
-setopt auto_menu      # automatically use menu completion
 setopt auto_pushd     # Make cd push each old directory onto the stack
-setopt complete_in_word
-setopt completeinword # If unset, the cursor is set to the end of the word
-# setopt correct_all            # autocorrect commands
+setopt complete_in_word # If unset, the cursor is set to the end of the word
 setopt extended_glob          # treat #, ~, and ^ as part of patterns for filename generation
 setopt extended_history       # save each command's beginning timestamp and duration to the history file
 setopt glob_dots              # dot files included in regular globs
@@ -22,7 +19,6 @@ setopt hist_save_no_dups      # If a new command is a duplicate of the previous 
 setopt hist_ignore_space      # remove command line from history list when first character is a space
 setopt hist_reduce_blanks     # remove superfluous blanks from history items
 setopt hist_verify            # show command with history expansion to user before running it
-setopt histignorespace        # remove commands from the history when the first character is a space
 setopt inc_append_history     # save history entries as soon as they are entered
 setopt interactivecomments    # allow use of comments in interactive code (bash-style comments)
 setopt longlistjobs           # display PID when suspending processes as well
@@ -43,9 +39,6 @@ unsetopt correct
 HISTFILE={{ .xdgStateDir }}/zsh/history
 HISTSIZE=100000
 SAVEHIST=${HISTSIZE}
-HISTDUP=erase
-
-DISABLE_CORRECTION="true"
 
 # automatically remove duplicates from these arrays
 #############################################
@@ -58,7 +51,6 @@ _force_rehash() {
     ((CURRENT == 1)) && rehash
     return 1
 }
-zstyle ':completion:*' completer _complete _match _approximate
 zstyle ':completion:*:match:*' original only
 zstyle ':completion:*:approximate:*' max-errors 1 numeric
 
@@ -70,14 +62,12 @@ zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#) ([0-9a-z-
 zstyle ':completion:*' completer _oldlist _expand _force_rehash _complete _match # forces zsh to realize new commands
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'                           # matches case insensitive for lowercase
 zstyle ':completion:*' insert-tab pending                                        # pasting with tabs doesn't perform completion
-zstyle ':completion:*' menu select=2                                             # menu if nb items > 2
 zstyle ':completion:*' special-dirs true                                         # Show dotfiles in completions
 
 zstyle ':completion:*:functions' ignored-patterns '_*' #Ignore completion functions for commands you don't have
 zstyle ':completion:*' squeeze-slashes true            #f you end up using a directory as argument, this will remove the trailing slash (useful in ln)
 
 # Tweak the UX of the autocompletion menu to match even if we made a typo and enable navigation using the arrow keys
-# zstyle ':completion:*' menu select   # select completions with arrow keys
 zstyle ':completion:*' group-name '' # group results by category
 
 zstyle ':completion:::::' completer _expand _complete _ignored _approximate # enable approximate matches for completion

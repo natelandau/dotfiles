@@ -3,7 +3,7 @@
 # Run startup scripts
 
 if [[ -f "{{ .directories.user_bin_dir }}/linux-startup.sh" ]]; then
-    "${HOME}"/bin/linux-startup.sh
+    "{{ .directories.user_bin_dir }}/linux-startup.sh"
 fi
 
 # Aliases and Functions
@@ -41,7 +41,7 @@ alias logs-all='sudo journalctl -u'
 
 # Shells started outside a logind session (su, some ssh and tmux paths) lack these,
 # which breaks systemctl --user and tools that keep sockets in the runtime dir.
-_runtime_dir="/run/user/$(id -u)"
+_runtime_dir="/run/user/${UID}"
 if [[ -z ${XDG_RUNTIME_DIR:-} && -d ${_runtime_dir} && -O ${_runtime_dir} ]]; then
     export XDG_RUNTIME_DIR="${_runtime_dir}"
     if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} && -S ${XDG_RUNTIME_DIR}/bus ]]; then

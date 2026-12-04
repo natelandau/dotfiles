@@ -12,28 +12,30 @@ _setColors_() {
     # USAGE:
     #         _setColors_; printf "%s\n" "${blue}Some text${reset}"
 
-    if tput setaf 1 >/dev/null 2>&1; then
-        bold=$(tput bold)
-        underline=$(tput smul)
-        reverse=$(tput rev)
-        reset=$(tput sgr0)
+    # Literal escape codes rather than tput: each tput call forks, and shells run
+    # this at every start
+    if [[ "${TERM:-dumb}" != dumb ]]; then
+        bold=$'\e[1m'
+        underline=$'\e[4m'
+        reverse=$'\e[7m'
+        reset=$'\e[0m'
 
-        if [[ $(tput colors) -ge 256 ]] >/dev/null 2>&1; then
-            white=$(tput setaf 231)
-            blue=$(tput setaf 38)
-            yellow=$(tput setaf 11)
-            green=$(tput setaf 82)
-            red=$(tput setaf 9)
-            purple=$(tput setaf 171)
-            gray=$(tput setaf 250)
+        if [[ "${TERM}" == *256color* || "${COLORTERM:-}" == truecolor || "${COLORTERM:-}" == 24bit ]]; then
+            white=$'\e[38;5;231m'
+            blue=$'\e[38;5;38m'
+            yellow=$'\e[93m'
+            green=$'\e[38;5;82m'
+            red=$'\e[91m'
+            purple=$'\e[38;5;171m'
+            gray=$'\e[38;5;250m'
         else
-            white=$(tput setaf 7)
-            blue=$(tput setaf 38)
-            yellow=$(tput setaf 3)
-            green=$(tput setaf 2)
-            red=$(tput setaf 9)
-            purple=$(tput setaf 13)
-            gray=$(tput setaf 7)
+            white=$'\e[37m'
+            blue=$'\e[34m'
+            yellow=$'\e[33m'
+            green=$'\e[32m'
+            red=$'\e[91m'
+            purple=$'\e[95m'
+            gray=$'\e[37m'
         fi
     else
         bold="\033[4;37m"

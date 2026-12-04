@@ -2,6 +2,7 @@
 
 export PYENV_ROOT="${XDG_DATA_HOME}"/pyenv
 
+# The apply-time check can pass only because an earlier shell already ran this line
 command -v pyenv >/dev/null || export PATH="${PYENV_ROOT}/bin:${PATH}"
 eval "$(pyenv init --path)"
 eval "$(pyenv init -)"

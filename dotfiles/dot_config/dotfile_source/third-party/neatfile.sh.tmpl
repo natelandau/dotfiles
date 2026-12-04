@@ -1,20 +1,16 @@
 {{ if lookPath "neatfile" }}
 
-wfile() {
-    # DESC:	 File work documents using neatfile
+_neatfileProject_() {
+    # File documents into one neatfile project, or show neatfile's help
+    local project="$1"
+    shift
     if [[ $1 == "--help" || $1 == "-h" ]]; then
         neatfile --help
     else
-        neatfile process --project=work --confirm "$@"
+        neatfile process --project="${project}" --confirm "$@"
     fi
 }
 
-pfile() {
-    # DESC:	 File personal documents using neatfile
-    if [[ $1 == "--help" || $1 == "-h" ]]; then
-        neatfile --help
-    else
-        neatfile process --project=personal --confirm "$@"
-    fi
-}
+wfile() { _neatfileProject_ work "$@"; }     # File work documents using neatfile
+pfile() { _neatfileProject_ personal "$@"; } # File personal documents using neatfile
 {{- end }}

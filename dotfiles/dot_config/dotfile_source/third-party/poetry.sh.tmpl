@@ -1,13 +1,9 @@
 {{- if lookPath "poetry" -}}
 
 # Completions for zsh
-if [[ -n ${ZSH_NAME} ]]; then
-    if [ ! -d "{{ .xdgDataDir }}/zsh/completions" ]; then
-        mkdir -p "{{ .xdgDataDir }}/zsh/completions"
-    fi
-    if [ $(command -v poetry) ] && [ ! -f "{{ .xdgDataDir }}/zsh/completions/_poetry" ]; then
-        poetry completions zsh >"{{ .xdgDataDir }}/zsh/completions/_poetry"
-    fi
+if [[ -n "${ZSH_NAME}" && ! -f "{{ .xdgDataDir }}/zsh/completions/_poetry" ]] && command -v poetry >/dev/null; then
+    mkdir -p "{{ .xdgDataDir }}/zsh/completions"
+    poetry completions zsh >"{{ .xdgDataDir }}/zsh/completions/_poetry"
 fi
 
 function with_no_poetry() {

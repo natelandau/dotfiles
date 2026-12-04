@@ -9,25 +9,14 @@ export HOMEBREW_CASK_OPTS="--appdir=/Applications"
 export HOMEBREW_NO_INSTALL_CLEANUP=1
 
 # Set homebrew paths for GNU utilities
-_homebrewPaths=(
-    "{{ $brewPrefix }}/opt/coreutils/libexec/gnubin"
-    "{{ $brewPrefix }}/opt/findutils/libexec/gnubin"
-    "{{ $brewPrefix }}/opt/gnu-getopt/bin"
-    "{{ $brewPrefix }}/opt/gnu-sed/libexec/gnubin"
-    "{{ $brewPrefix }}/opt/gnu-tar/libexec/gnubin"
-    "{{ $brewPrefix }}/opt/grep/libexec/gnubin"
+_prependPath_ \
+    "{{ $brewPrefix }}/opt/coreutils/libexec/gnubin" \
+    "{{ $brewPrefix }}/opt/findutils/libexec/gnubin" \
+    "{{ $brewPrefix }}/opt/gnu-getopt/bin" \
+    "{{ $brewPrefix }}/opt/gnu-sed/libexec/gnubin" \
+    "{{ $brewPrefix }}/opt/gnu-tar/libexec/gnubin" \
+    "{{ $brewPrefix }}/opt/grep/libexec/gnubin" \
     "{{ $brewPrefix }}/sbin"
-)
-
-for _path in "${_homebrewPaths[@]}"; do
-    if [[ -d ${_path} ]]; then
-        # Prepend only if not already present (fork-free membership test)
-        case ":${PATH}:" in
-            *":${_path}:"*) ;;
-            *) PATH="${_path}:${PATH}" ;;
-        esac
-    fi
-done
 
 
 # Link libpq if installed and postgresql is not
@@ -36,7 +25,14 @@ if [[ -d "{{ $brewPrefix }}/opt/libpq/bin" ]] && [[ ! -d "{{ $brewPrefix }}/opt/
 fi
 
 
-eval "$({{ $brewPrefix }}/bin/brew shellenv)"
+# brew shellenv's output is fixed per shell, so it is captured at apply time.
+# brew prints nothing when PATH already starts with its directories, so it runs
+# with a minimal PATH to always get the full output.
+if [[ -n ${ZSH_NAME} ]]; then
+{{ output "/usr/bin/env" "PATH=/usr/bin:/bin" (joinPath $brewPrefix "bin/brew") "shellenv" "zsh" | trim | indent 4 }}
+else
+{{ output "/usr/bin/env" "PATH=/usr/bin:/bin" (joinPath $brewPrefix "bin/brew") "shellenv" "bash" | trim | indent 4 }}
+fi
 
 
 # shellcheck disable=SC1091
@@ -62,13 +58,7 @@ alias brewdeps="brew deps --tree"      # Show all dependencies of a [package]
 
 bup() {
     if command -v brewup >/dev/null 2>&1; then
-        args="$*"
-        if (("${#args[@]}" == 0)); then
-            brewup
-        else
-            # shellcheck disable=SC2048,SC2086
-            brewup $*
-        fi
+        brewup "$@"
     elif command -v brew >/dev/null 2>&1; then
         local brewScript="{{ .directories.user_bin_dir }}/updateHomebrew"
         if [ -e "${brewScript}" ]; then
