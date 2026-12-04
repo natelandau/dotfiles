@@ -6,6 +6,11 @@
 PACKAGE_NAME="uv"
 REPOSITORY="astral-sh/uv"
 
+# Chezmoi manages the shell rc files and already puts ~/.local/bin on PATH, so the standalone
+# installer and `uv self update` must not append a line to source uv's env script. The installer
+# also records this in uv's install receipt, which keeps later updates from editing rc files.
+export UV_NO_MODIFY_PATH=1
+
 UV_PATH="$(_uvBinaryPath_ -p)"
 
 if [[ -z ${UV_PATH} ]]; then
