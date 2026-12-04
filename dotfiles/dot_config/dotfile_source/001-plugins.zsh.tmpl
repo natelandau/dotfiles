@@ -71,7 +71,12 @@ plugins=(
 
 # load your plugins (clone, source, and add to fpath)
 for repo in ${plugins[@]}; do
-  _pluginload_ https://github.com/${repo}.git
+  if [[ ${repo} == */zsh-you-should-use ]] && (( ! $+commands[tput] )); then
+    # Without tput (Synology) the plugin works uncolored but warns on every shell start
+    _pluginload_ https://github.com/${repo}.git >/dev/null
+  else
+    _pluginload_ https://github.com/${repo}.git
+  fi
 done
 unset repo
 

@@ -1,6 +1,8 @@
 # Run startup scripts
 
-if [[ -f "${HOME}/bin/linux-startup.sh" ]]; then
+# The exported flag shows the banner once per login, even when a bash login shell hands off to zsh
+if [[ -f "${HOME}/bin/linux-startup.sh" && -z ${LINUX_STARTUP_SHOWN:-} ]]; then
+    export LINUX_STARTUP_SHOWN=1
     "${HOME}/bin/linux-startup.sh"
 fi
 

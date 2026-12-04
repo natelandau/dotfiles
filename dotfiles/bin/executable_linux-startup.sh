@@ -34,6 +34,16 @@ PROCESS_USER=$(echo "$PROCESS" | grep -v root | awk {'print $2'} | awk '{ SUM +=
 PROCESSOR_NAME=$(grep "model name" /proc/cpuinfo | cut -d ' ' -f3- | head -1)
 PROCESSOR_COUNT=$(grep -ioP 'processor\t:' /proc/cpuinfo | wc -l)
 
+# Synology DSM has no /etc/os-release; it records its version in /etc.defaults/VERSION
+if [[ -r /etc/os-release ]]; then
+    DISTRO=$(. /etc/os-release && printf "%s" "${PRETTY_NAME}")
+elif [[ -r /etc.defaults/VERSION ]]; then
+    # shellcheck disable=SC2154 # set by sourcing the VERSION file
+    DISTRO=$(. /etc.defaults/VERSION && printf "DSM %s build %s" "${productversion}" "${buildnumber}")
+else
+    DISTRO="unknown"
+fi
+
 W="\e[0;39m"
 G="\e[1;32m"
 
@@ -44,7 +54,7 @@ fi
 
 echo -e "
 ${W}system info:
-$W  Distro      : $W$(cat /etc/*release | grep "PRETTY_NAME" | cut -d "=" -f 2- | sed 's/"//g')
+$W  Distro      : $W${DISTRO}
 $W  Kernel      : $W$(uname -sr)
 $W  Uptime      : $W$(uptime -p)
 $W  Load        : $G$LOAD1$W (1m), $G$LOAD5$W (5m), $G$LOAD15$W (15m)
