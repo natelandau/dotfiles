@@ -1,5 +1,3 @@
-{{- if lookPath "cscli" }}
-
 csec() {
     case ${1} in
         update)
@@ -61,5 +59,3 @@ csec() {
     esac
 
 }
-
-{{- end }}

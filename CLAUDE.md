@@ -33,6 +33,10 @@ mise-managed binaries) that later configs need.
   `private_modify_`).
 - Shell source files: load order is the numeric prefix (`000-` to `090-`). `.sh` loads in bash and
   zsh; `.bash`/`.zsh` load in one shell. `third-party/` holds tool integrations.
+- Route a file to machines in `.chezmoiignore` (OS and role rules) or `.chezmoidata/tool_configs.toml`
+  (one tool on PATH), not with a template wrapper. Files that read 1Password secrets keep their
+  wrappers. An ignored file is never deleted, so a shell file gated by tool must only define
+  aliases, functions, or variables.
 - Pre-commit runs through `prek`. Hooks lint commit messages (commitizen, committed) and run
   shellcheck on everything except zsh files.
 - Add or remove packages in `dotfiles/.chezmoidata/packages.toml`.

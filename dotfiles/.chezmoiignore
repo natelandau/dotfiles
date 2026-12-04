@@ -11,6 +11,7 @@ Library/Application Support
 Library
 .config/applications
 bin/osx-defaults.py
+.config/dotfile_source/080-macos.sh
 {{ end }}
 
 {{ if not (and (eq .chezmoi.os "darwin") .personal_computer) }}
@@ -21,6 +22,11 @@ bin/osx-defaults.py
 {{ if ne .chezmoi.os "linux" }}
 bin/aptup
 bin/linux-startup.sh
+.config/dotfile_source/080-linux.sh
+{{ end }}
+
+{{ if not .is_synology }}
+.config/dotfile_source/080-synology.sh
 {{ end }}
 
 {{ if not .dev_computer }}

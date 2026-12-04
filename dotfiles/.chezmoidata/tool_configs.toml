@@ -3,14 +3,25 @@
 # Consumed by the range loop in .chezmoiignore. Only single-tool gates belong
 # here; compound conditions (role flags, or-groups, OS checks) stay explicit
 # in .chezmoiignore.
+# Shell files listed here are left in place when their tool is uninstalled, so
+# they must only define aliases, functions, or variables, never run a command.
 
 [tool_configs]
-claude = [".claude", ".config/ccstatusline"]
+chezmoi = [".config/dotfile_source/third-party/chezmoi.sh"]
+claude = [
+    ".claude",
+    ".config/ccstatusline",
+    ".config/dotfile_source/third-party/ollama.sh",
+]
+cscli = [".config/dotfile_source/third-party/crowdsec.sh"]
 cursor = [".cursor", "Library/Application Support/Cursor"]
-ghostty = [".config/ghostty"]
+gate-cache = [".config/dotfile_source/third-party/gate_cache.sh"]
+ghostty = [".config/ghostty", ".config/dotfile_source/third-party/ghostty.sh"]
 halp = [".config/halp"]
 mise = [".config/mise"]
 nd = [".config/nd"]
+neatfile = [".config/dotfile_source/third-party/neatfile.sh"]
 npm = [".config/npm"]
 purger = [".config/purger"]
+tailscale = [".config/dotfile_source/third-party/tailscale.sh"]
 vidcleaner = [".config/vid-cleaner"]

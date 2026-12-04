@@ -1,5 +1,3 @@
-{{- if lookPath "claude" }}
-
 claude_local() {
     # DESC:	  Use local Ollama models for Claude Code
 
@@ -7,5 +5,3 @@ claude_local() {
     export ANTHROPIC_BASE_URL=http://localhost:11434
     printf "✓ Using local Ollama models for Claude Code\n"
 }
-
-{{- end }}

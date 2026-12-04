@@ -1,5 +1,3 @@
-{{ if lookPath "neatfile" }}
-
 _neatfileProject_() {
     # File documents into one neatfile project, or show neatfile's help
     local project="$1"
@@ -13,4 +11,3 @@ _neatfileProject_() {
 
 wfile() { _neatfileProject_ work "$@"; }     # File work documents using neatfile
 pfile() { _neatfileProject_ personal "$@"; } # File personal documents using neatfile
-{{- end }}

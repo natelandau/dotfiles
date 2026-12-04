@@ -1,5 +1,3 @@
-{{- if .is_synology }}
-
 PATH=/opt/bin:${PATH}
 alias sablog="multitail -i /volume1/docker/sabnzbd/logs/preProcessing.log -i /volume1/docker/sabnzbd/logs/postProcessing.log -i ~/logs/removeNZBs.log" # sabnzbd logs
 
@@ -11,4 +9,3 @@ if [[ -e "/usr/local/bin/python3.11" ]]; then
     alias python="/usr/local/bin/python3.11"
     alias pip="/usr/local/bin/python3.11 -m pip"
 fi
-{{- end }}

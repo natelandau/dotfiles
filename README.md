@@ -145,15 +145,17 @@ Apply, and both the key files and the SSH host blocks appear. To remove a server
 
 ### Configs only install when their tool exists
 
-You don't get a Cursor config on a machine without Cursor. The `.chezmoidata/tool_configs.toml` file maps a binary name to the config paths that depend on it:
+You don't get a Cursor config on a machine without Cursor. The `.chezmoidata/tool_configs.toml` file maps a binary name to the config paths and shell files that depend on it:
 
 ```toml
 [tool_configs]
 cursor = [".cursor", "Library/Application Support/Cursor"]
-ghostty = [".config/ghostty"]
+ghostty = [".config/ghostty", ".config/dotfile_source/third-party/ghostty.sh"]
 ```
 
 If the binary isn't on `PATH`, `.chezmoiignore` skips those paths. This keeps homelab boxes from getting GUI app configs they'd never use. To gate a new tool's config the same way, add a line here. More complex conditions (role flags, OS checks) stay written out explicitly in `.chezmoiignore`.
+
+chezmoi never deletes an ignored file, so a shell file stays on disk after you uninstall its tool. A shell file listed here must only define aliases, functions, or variables, and must not run a command at shell start.
 
 ### macOS system defaults
 

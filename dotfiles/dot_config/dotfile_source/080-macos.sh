@@ -1,5 +1,3 @@
-{{- if eq .chezmoi.os "darwin" }}
-
 alias cpwd="pwd | tr -d '\n' | pbcopy" # Copy the working path to clipboard
 alias cl="fc -e -|pbcopy"              # Copy output of last command to clipboard
 alias caff="caffeinate -ism"           # Run command without letting mac sleep
@@ -89,5 +87,3 @@ finderpath() {
 
     echo "${FINDER_PATH}"
 }
-
-{{- end }}

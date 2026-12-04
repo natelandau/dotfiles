@@ -1,0 +1,1 @@
+alias gssh='ghostty +ssh --'

@@ -1,9 +1,7 @@
-{{- if eq .chezmoi.os "linux" }}
-
 # Run startup scripts
 
-if [[ -f "{{ .directories.user_bin_dir }}/linux-startup.sh" ]]; then
-    "{{ .directories.user_bin_dir }}/linux-startup.sh"
+if [[ -f "${HOME}/bin/linux-startup.sh" ]]; then
+    "${HOME}/bin/linux-startup.sh"
 fi
 
 # Aliases and Functions
@@ -49,5 +47,3 @@ if [[ -z ${XDG_RUNTIME_DIR:-} && -d ${_runtime_dir} && -O ${_runtime_dir} ]]; th
     fi
 fi
 unset _runtime_dir
-
-{{- end }}
