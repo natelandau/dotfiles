@@ -11,14 +11,21 @@ Library/Application Support
 Library
 .config/applications
 bin/osx-defaults.py
-{{ if not .personal_computer }}
-.librewolf
 {{ end }}
+
+{{ if not (and (eq .chezmoi.os "darwin") .personal_computer) }}
+.librewolf
 {{ end }}
 
 
 {{ if ne .chezmoi.os "linux" }}
 bin/aptup
+bin/linux-startup.sh
+{{ end }}
+
+{{ if not .dev_computer }}
+.shellcheckrc
+Library/Application Support/com.DanPristupov.Fork
 {{ end }}
 
 
@@ -43,10 +50,6 @@ bin/push
 bin/pull
 {{ end }}
 
-{{ if not (and (lookPath "uv") .dev_computer) }}
-bin/uvupgrade
-{{ end }}
-
 # Only install dcp when docker is present and it isn't already in ~/.local/bin.
 {{ if not (and (lookPath "docker") (not (joinPath .chezmoi.homeDir ".local/bin/dcp" | stat))) }}
 bin/dcp
@@ -64,13 +67,16 @@ bin/dcp
 .config/secrets-sync
 {{ end }}
 
-{{ if not (or (lookPath "dcp") (lookPath "brewup")) }}
+{{ if not (or (lookPath "dcp") (lookPath "brewup") (lookPath "cleanup")) }}
 .config/usrbin
 {{ end }}
 
-{{ if not (and .use_secrets .dev_computer) }}
-.local/share/git_stopwords
-{{ end }}
+# Each usrbin tool's config is managed only when that tool is on PATH.
+{{ range list "brewup" "cleanup" "dcp" }}
+{{-   if not (lookPath .) }}
+.config/usrbin/{{ . }}.toml
+{{-   end }}
+{{- end }}
 
 # Rex only puts its CLI on PATH inside Rex shells, so check for the app instead of lookPath.
 {{ if not (or (lookPath "rex") (stat "/Applications/Rex.app") (joinPath .chezmoi.homeDir "Applications/Rex.app" | stat)) }}

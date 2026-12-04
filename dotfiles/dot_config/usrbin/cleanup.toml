@@ -1,5 +1,3 @@
-{{- if (lookPath "cleanup") -}}
-
 macos_folders = ["~/.Trash", "~/Library/Caches", "~/Library/Logs", "/opt/homebrew/var/log"]
 
 [binaries]
@@ -27,4 +25,3 @@ macos_folders = ["~/.Trash", "~/Library/Caches", "~/Library/Logs", "/opt/homebre
         args   = ["volume", "prune", "--all", "--force"]
         binary = "docker"
         name   = "docker volumes"
-{{- end }}

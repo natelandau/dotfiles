@@ -1,5 +1,3 @@
-{{- if (lookPath "neatfile") -}}
-
 # neatfile configuration
 # Global settings apply to every run. A [projects.NAME] section below can
 # override any of them for that project.
@@ -161,14 +159,14 @@ transform_case = "title"
     # and subcategories, so depth does not apply.
     [projects.personal]
         # The project's root directory.
-        path = "{{ .chezmoi.homeDir }}/personal-docs"
+        path = "~/personal-docs"
         # Project type. Options: "jd" (Johnny Decimal), "folder".
         type = "jd"
 
     # Plain folder tree.
     [projects.work]
         # The project's root directory.
-        path      = "{{ .chezmoi.homeDir }}/work-docs/theSkimm"
+        path      = "~/work-docs/theSkimm"
         # Extra words to remove from filenames in this project.
         stopwords = ["pptx"]
         # Project type. Options: "jd" (Johnny Decimal), "folder".
@@ -176,5 +174,3 @@ transform_case = "title"
         # Folder levels below path to index. 1 indexes only the root's
         # subfolders. Must be 1 or more.
         # depth = 3
-
-{{- end }}

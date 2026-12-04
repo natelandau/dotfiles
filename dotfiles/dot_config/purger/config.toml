@@ -1,5 +1,3 @@
-{{- if (lookPath "purger") -}}
-
 # purger configuration. Every setting can also be set with a PURGER_*
 # environment variable, which wins over this file.
 
@@ -23,5 +21,3 @@ skip = []
 
     # Extra folder names or patterns to offer for removal, such as ".cache".
     include = []
-
-{{- end }}

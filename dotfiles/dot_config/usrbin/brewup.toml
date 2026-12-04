@@ -1,4 +1,3 @@
-{{- if (lookPath "brewup") -}}
 # Target location for Applications, mimics --appdir.
 # app_dir = ""
 
@@ -27,5 +26,3 @@ reopen = ["raycast", "syncthing"]
 
 # List of casks to unquarantine after updating
 unquarantine = ["librewolf"]
-
-{{- end }}
