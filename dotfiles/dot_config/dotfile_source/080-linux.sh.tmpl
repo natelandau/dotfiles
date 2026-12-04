@@ -39,25 +39,15 @@ srestart() {
 alias logs='sudo journalctl -fu'
 alias logs-all='sudo journalctl -u'
 
-_fix_systemctl_() {
-    # Fix sysctls
-    if command -v systemctl &>/dev/null; then
-        _check_systemd_user_() {
-            local output
-            output=$(systemctl --user status 2>&1)
-            local exit_code=$?
-
-            if [[ $exit_code -ne 0 ]]; then
-                if echo "$output" | grep -q "Failed to connect to bus: No medium found"; then
-                    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
-                    export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus"
-                fi
-            fi
-        }
-        _check_systemd_user_
-
+# Shells started outside a logind session (su, some ssh and tmux paths) lack these,
+# which breaks systemctl --user and tools that keep sockets in the runtime dir.
+_runtime_dir="/run/user/$(id -u)"
+if [[ -z ${XDG_RUNTIME_DIR:-} && -d ${_runtime_dir} && -O ${_runtime_dir} ]]; then
+    export XDG_RUNTIME_DIR="${_runtime_dir}"
+    if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} && -S ${XDG_RUNTIME_DIR}/bus ]]; then
+        export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus"
     fi
-}
-_fix_systemctl_
+fi
+unset _runtime_dir
 
 {{- end }}

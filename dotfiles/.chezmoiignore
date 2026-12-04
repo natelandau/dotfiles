@@ -72,6 +72,11 @@ bin/dcp
 .local/share/git_stopwords
 {{ end }}
 
+# Rex only puts its CLI on PATH inside Rex shells, so check for the app instead of lookPath.
+{{ if not (or (lookPath "rex") (stat "/Applications/Rex.app") (joinPath .chezmoi.homeDir "Applications/Rex.app" | stat)) }}
+.config/rex
+{{ end }}
+
 {{ if not (or (lookPath "code") (lookPath "code-insiders")) }}
 Library/Application Support/Code
 {{ end }}

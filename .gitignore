@@ -18,3 +18,5 @@ docs/superpowers/
 .superpowers/
 .claude/worktrees/
 dotfiles/.assets/claude/skills/synced/
+# Installed per machine by "rex skill setup"
+dotfiles/.assets/claude/skills/rex/

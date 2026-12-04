@@ -1,6 +1,6 @@
 # General guidelines
 
-- Default: do all work in a new git worktree, not by switching branches in the main checkout.
+- Default: do all work in a new git worktree, not by switching branches in the main checkout. If a CLAUDE.local.md file exists in the main checkout, make sure it is copied into the worktree.
 - When unfamiliar with a tool/platform, research docs before reasoning from general knowledge.
 - Never clear a pytest, lint, or build cache as routine. Clear one only when a stale cache is the
   confirmed or strongly suspected cause of a wrong result: clear once, re-run, stop. Applies to

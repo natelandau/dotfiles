@@ -31,7 +31,7 @@
             "zsh",
         ]
     [packages.apt.dev_computer]
-        packages = []
+        packages = ["gh"]
     [packages.apt.homelab_member]
         packages = ["iperf"]
     [packages.apt.personal_computer]
