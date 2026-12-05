@@ -12,3 +12,9 @@ rex.bind("split/down", "pane.split", { direction = "down" })
 rex.bind("split/left", "pane.split", { direction = "left" })
 rex.bind("split/right", "pane.split", { direction = "right" })
 rex.bind("split/esc", "client.mode.exit")
+
+-- Project and worktree launchers, each opening its own session.
+local config_dir = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/rex"
+dofile(config_dir .. "/workspaces.lua")
+rex.bind("cmd+shift+o", "project_open")
+rex.bind("cmd+shift+b", "worktree_open")
