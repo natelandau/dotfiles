@@ -159,6 +159,23 @@
     "natelandau-git@natelandau-cc-plugin": true
   },
   "extraKnownMarketplaces": {
+    "third-party-skills": {
+      "source": {
+        "source": "settings",
+        "name": "third-party-skills",
+        "plugins": [
+          {
+            "name": "cloudflare-security-audit",
+            "description": "Cloudflare's security audit skill. Enable per repo.",
+            "source": {
+              "source": "github",
+              "repo": "cloudflare/security-audit-skill"
+            }
+          }
+        ]
+      },
+      "autoUpdate": true
+    },
     "natelandau-cc-plugin": {
       "source": {
         "source": "github",
