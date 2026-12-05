@@ -8,7 +8,7 @@ local WORKTREES_DIRNAME = ".worktrees"
 -- Copied into each new worktree because it is git-ignored and would be missing.
 local LOCAL_INSTRUCTIONS_FILE = "CLAUDE.local.md"
 local SHELL_FLAVOR = "com.superlogical.terminal.shell"
-local LEFT_PANE_SHARE = 0.6
+local LEFT_PANE_SHARE = 0.5
 
 local function trim(text)
   return (text:gsub("^%s+", ""):gsub("%s+$", ""))
