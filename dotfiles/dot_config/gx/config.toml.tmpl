@@ -1,0 +1,71 @@
+# gx configuration
+#
+# Every key is optional. A commented-out key shows its default value.
+# Uncomment a key to change it. A GX_* environment variable overrides
+# the matching key for one command, for example:
+#   GX_INTEGRATE_STRATEGY=rebase gx pull
+
+[branches]
+    # Prefix for branches that gx feat creates, for example feat/12.
+    # Env: GX_BRANCH_PREFIX
+    # prefix = "feat"
+
+    # Branches that gx clean never deletes.
+    # Env: GX_PROTECTED_BRANCHES (comma-separated)
+    # protected = ["main", "master", "develop"]
+
+[worktree]
+    # Base folder for worktrees that gx feat -w creates. A relative path
+    # is resolved from the top folder of the main checkout and must be in
+    # that repository's .gitignore. An absolute or ~ path is used as is.
+    # Env: GX_WORKTREE_DIRECTORY
+    # directory = ".worktrees"
+
+[remote]
+    # Remote for gx feat, a first gx push, pull request lookups, and the
+    # gx update fallback when a default branch tracks no upstream.
+    # Env: GX_REMOTE_NAME
+    # name = "origin"
+
+[display]
+    # Show Nerd Font icons for remote branches in gx log and gx info.
+    # Set to false if the badges show empty boxes.
+    # Env: GX_NERD_FONT
+    # nerd_font = true
+
+    # Characters that draw lines in gx log --graph:
+    #   auto            unicode on a UTF-8 terminal, else ascii
+    #   unicode         box-drawing characters
+    #   branch-symbols  symbols that kitty 0.36 or later draws
+    #   ascii           plain ASCII
+    # Env: GX_GRAPH_STYLE
+    # graph_style = "auto"
+
+[integrate]
+    # What gx pull and gx integrate do when a branch has diverged:
+    #   ask      show both sides and ask
+    #   rebase   rebase with no prompt
+    #   merge    merge with no prompt
+    #   ff-only  fail, so you decide by hand
+    # gx update never asks: it rebases for "ask" and fails a diverged
+    # default branch for "ff-only".
+    # Env: GX_INTEGRATE_STRATEGY
+    # strategy = "ask"
+
+[update]
+    # Folders that gx update searches when no folder is given on the
+    # command line. With none, gx update searches the current folder.
+    # Env: GX_UPDATE_DIRECTORIES (comma-separated)
+    directories = [
+{{- if joinPath .xdgDataDir "zsh" "plugins" | lstat }}
+        "{{ .xdgDataDir }}/zsh/plugins",
+{{- end }}
+{{- if joinPath .chezmoi.homeDir "repos" | lstat }}
+        "~/repos",
+{{- end }}
+    ]
+
+    # Folder levels that gx update searches below each folder, 1 or more.
+    # 1 means only the direct children. --depth overrides it.
+    # Env: GX_UPDATE_DEPTH
+    # depth = 1
