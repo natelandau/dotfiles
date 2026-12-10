@@ -1,6 +1,6 @@
 # General guidelines
 
-- Default: do all work in a new git worktree, not by switching branches in the main checkout. If a CLAUDE.local.md file exists in the main checkout, make sure it is copied into the worktree.
+- Default: do all work in a new git worktree, not by switching branches in the main checkout.
 - When unfamiliar with a tool/platform, research docs before reasoning from general knowledge.
 - Never clear a pytest, lint, or build cache as routine. Clear one only when a stale cache is the
   confirmed or strongly suspected cause of a wrong result: clear once, re-run, stop. Applies to
@@ -38,7 +38,10 @@ changes only to docs or tooling.
 
 1. /simplify
 2. /code-review --fix
-3. /security-review. If it recommends no changes, continue without waiting for the user.
+3. /security-review, only when the change touches a trust boundary: untrusted input, authentication
+   or sessions, secrets or tokens, network or file access, shell commands, permissions,
+   or dependencies. Skip it for presentation-only changes such as styling, layout, and
+   copy. If it recommends no changes, continue without waiting for the user.
 
 Final recap: list the three skills and each one's result.
 
