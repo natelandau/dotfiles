@@ -1,8 +1,16 @@
 [nomad]
-{{- if "/etc/nomad.d" | lstat }}
+{{- /* Only hosts that run a Nomad agent have this file */ -}}
+{{- if "/etc/nomad.d/nomad.hcl" | lstat }}
     address = "http://127.0.0.1:4646"
 {{- else if .use_secrets }}
-    address = "http://{{ onepasswordRead "op://yc7nim47s6rch4ehrvfsz5icei/kqwlkq6yaoarvhwacd7vpll3ei/hostname" }}:4646"
+    address = "https://{{ onepasswordRead "op://yc7nim47s6rch4ehrvfsz5icei/kqwlkq6yaoarvhwacd7vpll3ei/hostname" }}:4646"
+    # The server certificate names server.global.nomad, not the host
+    tls_server_name = "server.global.nomad"
+{{- /* nd does not expand ~, so ca_cert needs an absolute path */ -}}
+{{-   $nomadCaCert := joinPath .chezmoi.homeDir "homelab/certs/nomad-ca.pem" }}
+{{-   if stat $nomadCaCert }}
+    ca_cert = {{ $nomadCaCert | quote }}
+{{-   end }}
 {{- else }}
     address = ""
 {{- end }}

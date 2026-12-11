@@ -10,9 +10,14 @@ elif [[ -n ${ZSH_NAME} ]]; then
     complete -o nospace -C {{ lookPath "nomad" | quote }} nomad
 fi
 
-if ! pgrep nomad &>/dev/null; then
-    # Allow Nomad CLI to access cluster on non-cluster computers
-    export NOMAD_ADDR=http://10.0.30.95:4646
+# Only hosts that run a Nomad agent have this file, so its absence marks a machine that
+# reaches the cluster remotely. A process check would also match leftover task helpers.
+if [[ ! -f /etc/nomad.d/nomad.hcl ]]; then
+    # The server certificate names server.global.nomad, not the IP, so TLS needs the
+    # server name.
+    export NOMAD_ADDR=https://10.0.30.95:4646
+    [[ -f "$HOME/homelab/certs/nomad-ca.pem" ]] && export NOMAD_CACERT="$HOME/homelab/certs/nomad-ca.pem"
+    export NOMAD_TLS_SERVER_NAME=server.global.nomad
 fi
 
 {{ if .use_secrets -}}
