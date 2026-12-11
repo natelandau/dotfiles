@@ -78,11 +78,9 @@
 # ---------------------------------------------------------------------------------------
 {{- if .use_secrets }}
 
-radarr_api_key = "{{- onepasswordRead .secrets.radarr_api_key }}"
-radarr_url     = "{{- onepasswordRead .secrets.radarr_url }}"
-sonarr_api_key = "{{- onepasswordRead .secrets.sonarr_api_key }}"
-sonarr_url     = "{{- onepasswordRead .secrets.sonarr_url }}"
-tmdb_api_key   = "{{- onepasswordRead .secrets.tmdb_api_key }}"
+# The API keys come from 1Password at run time through the vidcleaner shell function
+radarr_url = "{{- onepasswordRead .secrets.radarr_url }}"
+sonarr_url = "{{- onepasswordRead .secrets.sonarr_url }}"
 {{- else }}
 
 # radarr_api_key = ""

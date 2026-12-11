@@ -28,9 +28,10 @@ if [[ -f ${HOME}/.local/share/git_stopwords/gitleaks.toml ]]; then
     export GITLEAKS_CONFIG=${HOME}/.local/share/git_stopwords/gitleaks.toml
 fi
 
-# Use secrets-sync password file for ansible-vault
-if [[ -f {{ .xdgConfigDir }}/secrets-sync/.password_file ]]; then
-    export ANSIBLE_VAULT_PASSWORD_FILE={{ .xdgConfigDir }}/secrets-sync/.password_file
+# Ansible runs an executable password file and reads the password from its output,
+# so the vault password comes from 1Password on demand. secrets-sync reads it too.
+if [[ -x {{ .xdgConfigDir }}/secrets-sync/vault-password ]]; then
+    export ANSIBLE_VAULT_PASSWORD_FILE={{ .xdgConfigDir }}/secrets-sync/vault-password
 fi
 
 {{- end }}

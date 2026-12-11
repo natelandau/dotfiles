@@ -1,0 +1,11 @@
+{{- if .use_secrets -}}
+# The API keys come from 1Password per run, so they are never on disk and only vidcleaner
+# sees them. op run swaps each op:// reference for its secret. Masking would pipe output
+# through op and break the progress display.
+vidcleaner() {
+    VIDCLEANER_RADARR_API_KEY={{ .secrets.radarr_api_key | quote }} \
+        VIDCLEANER_SONARR_API_KEY={{ .secrets.sonarr_api_key | quote }} \
+        VIDCLEANER_TMDB_API_KEY={{ .secrets.tmdb_api_key | quote }} \
+        op run --account {{ .accounts.personal | quote }} --no-masking -- vidcleaner "$@"
+}
+{{- end }}

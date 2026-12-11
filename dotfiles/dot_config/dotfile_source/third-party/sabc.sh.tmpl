@@ -1,0 +1,7 @@
+# The API key comes from 1Password per run, so it is never on disk and only sabc sees it.
+# op run swaps the op:// reference for its secret. Masking would pipe output through op,
+# which turns off color.
+sabc() {
+    SABNZBD_API_KEY={{ .secrets.sabnzbd_api_key | quote }} \
+        op run --account {{ .accounts.personal | quote }} --no-masking -- sabc "$@"
+}

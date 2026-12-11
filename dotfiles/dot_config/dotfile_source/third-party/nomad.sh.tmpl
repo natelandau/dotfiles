@@ -15,6 +15,40 @@ if ! pgrep nomad &>/dev/null; then
     export NOMAD_ADDR=http://10.0.30.95:4646
 fi
 
+{{ if .use_secrets -}}
+# NOMAD_TOKEN comes from 1Password per command, so it is never on disk and only the Nomad
+# tools see it. An exported NOMAD_TOKEN takes precedence, which lets a shell override it.
+_read_nomad_token() {
+    op read --account {{ .accounts.personal | quote }} {{ .secrets.nomad_token | quote }}
+}
+
+nomad() {
+    local token="${NOMAD_TOKEN:-}"
+    if [[ -z "${token}" ]]; then
+        token="$(_read_nomad_token)" || return
+    fi
+    NOMAD_TOKEN="${token}" command nomad "$@"
+}
+
+{{ if lookPath "nd" -}}
+# nd passes NOMAD_TOKEN on to any nomad binary it runs
+nd() {
+    local token="${NOMAD_TOKEN:-}"
+    if [[ -z "${token}" ]]; then
+        token="$(_read_nomad_token)" || return
+    fi
+    NOMAD_TOKEN="${token}" command nd "$@"
+}
+{{- end }}
+
+load-nomad-token() {
+    # DESC:		Export NOMAD_TOKEN into this shell for tools that reach Nomad without the nomad or nd wrappers. Every process started from this shell can read it.
+    local token
+    token="$(_read_nomad_token)" || return
+    export NOMAD_TOKEN="${token}"
+}
+{{- end }}
+
 {{ if eq .chezmoi.os "darwin" -}}
 if [ -e "${HOME}/Library/LaunchAgents/nomad.plist" ]; then
 

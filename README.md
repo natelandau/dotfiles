@@ -5,7 +5,7 @@ My personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/). One sourc
 - Support for macOS and Linux
 - ZSH and Bash configs, aliases, and functions sharing a numbered load order
 - Package management across [Homebrew](https://brew.sh/), APT, [mise](https://mise.jdx.dev/), and [uv](https://docs.astral.sh/uv/)
-- Secrets, SSH config, and SSH keys pulled from the [1Password CLI](https://developer.1password.com/docs/cli/) at apply time
+- Secrets, SSH config, and SSH keys pulled from the [1Password CLI](https://developer.1password.com/docs/cli/), at apply time or when a command needs them
 - macOS defaults applied by script, plus app configs and a custom VS Code theme
 - Per-machine roles (personal, dev, homelab) that decide what gets installed
 - Configuration for my own CLI tools, including [halp](https://github.com/natelandau/halp), [vid-cleaner](https://github.com/natelandau/vid-cleaner), and [neatfile](https://github.com/natelandau/neatfile)
@@ -17,7 +17,7 @@ My personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/). One sourc
 You don't clone this repo by hand. `chezmoi init` clones it into chezmoi's source directory and takes over from there. Two things are worth knowing up front:
 
 - The source files live in the `dotfiles/` subdirectory, not the repo root. A `.chezmoiroot` file points chezmoi there, so `chezmoi cd` lands in `dotfiles/`. Every path in this guide is relative to it.
-- If you enable secrets, you must be signed in to the [1Password CLI](https://developer.1password.com/docs/cli/) (`op`) before you apply. Templates read live values from 1Password at apply time, and apply fails if `op` can't authenticate.
+- If you enable secrets, you must be signed in to the [1Password CLI](https://developer.1password.com/docs/cli/) (`op`) before you apply. Templates read live values from 1Password at apply time, and apply fails if `op` can't authenticate. Some commands, such as `claude`, `nomad`, and Ansible, also read secrets from 1Password each time they run, so they fail when `op` can't authenticate.
 
 ## Install on a new machine
 
@@ -29,13 +29,13 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply natelandau
 
 On first init, chezmoi prompts for five answers and remembers them in its own config at `~/.config/chezmoi/chezmoi.toml`:
 
-| Prompt                           | Controls                                                            |
-| -------------------------------- | ------------------------------------------------------------------- |
-| Use secrets from 1Password?      | Whether SSH keys, the SSH config, and secret-backed files get built |
-| Is this a personal computer?     | Personal apps and the `090-personal` shell config                   |
-| Is this computer in the homelab? | Server and media tooling                                            |
-| Do you do development here?      | Developer tooling (gh, shellcheck, ansible, and similar)            |
-| Email address                    | Git and contact email                                               |
+| Prompt                           | Controls                                                                                            |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Use secrets from 1Password?      | Whether SSH keys, the SSH config, secret-backed files, and secret-loading shell functions get built |
+| Is this a personal computer?     | Personal apps and the `090-personal` shell config                                                   |
+| Is this computer in the homelab? | Server and media tooling                                                                            |
+| Do you do development here?      | Developer tooling (gh, shellcheck, ansible, and similar)                                            |
+| Email address                    | Git and contact email                                                                               |
 
 What the bootstrap does next, in order:
 
@@ -109,14 +109,21 @@ The install scripts are `run_onchange_` scripts keyed to the hash of `packages.t
 
 ### Secrets come from 1Password by reference
 
-No secret values live in this repo. The `.chezmoidata/onepassword.toml` file holds `op://` references, which name a vault, an item, and a field. Chezmoi resolves them at apply time through the `op` CLI:
+No secret values live in this repo. The `.chezmoidata/onepassword.toml` file holds `op://` references, which name a vault, an item, and a field:
 
 ```toml
 [secrets]
     github_personal_access_token = "op://vault-id/item-id/personal_access_token"
 ```
 
-To add a secret, add a reference here and read it in a template with the `onepassword` function. Nothing sensitive is ever written to the repo, only the pointer to where it lives. All of this is gated behind `use_secrets`, so machines with that turned off skip it cleanly. You can flip it any time in `~/.config/chezmoi/chezmoi.toml`.
+A secret reaches a machine in one of two ways:
+
+- At apply time, a template reads the reference with the `onepasswordRead` function, and chezmoi writes the value into the target file. Use this for a tool that reads its secrets only from a config file.
+- At run time, a shell function or script resolves the reference with `op run` or `op read` each time the command starts, so the value is never written to disk. The `claude`, `nomad`, `nd`, `vidcleaner`, and `sabc` shell functions and the Ansible vault password script work this way.
+
+A run-time lookup can run without a terminal, for example when Ansible calls the password script. If you are signed in to more than one 1Password account, `op` then needs the `--account` flag. The `[accounts]` table holds the account ID that these lookups pass.
+
+All of this is gated behind `use_secrets`, so machines with that turned off skip it cleanly. You can flip it any time in `~/.config/chezmoi/chezmoi.toml`.
 
 ### SSH keys and the SSH config are generated per server
 
@@ -187,16 +194,16 @@ git push
 
 ## Quick reference
 
-| I want to...                  | Do this                                                        |
-| ----------------------------- | -------------------------------------------------------------- |
-| Add or remove a package       | Edit `.chezmoidata/packages.toml`, then `chezmoi apply`        |
-| Add a server and its keys     | Add an entry to `.chezmoidata/remote_servers.toml`, then apply |
-| Add a secret                  | Add an `op://` reference to `.chezmoidata/onepassword.toml`    |
-| Gate a config on a tool       | Add a line to `.chezmoidata/tool_configs.toml`                 |
-| Change macOS defaults         | Edit `bin/executable_osx-defaults.py`, then apply              |
-| Change a machine's role       | Edit `~/.config/chezmoi/chezmoi.toml`, then apply              |
-| Set a machine-only override   | Add it to `~/.dotfiles.local`                                  |
-| Sync changes between machines | `chezmoi cd` and push, then `chezmoi update` on the others     |
+| I want to...                  | Do this                                                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Add or remove a package       | Edit `.chezmoidata/packages.toml`, then `chezmoi apply`                                                     |
+| Add a server and its keys     | Add an entry to `.chezmoidata/remote_servers.toml`, then apply                                              |
+| Add a secret                  | Add an `op://` reference to `.chezmoidata/onepassword.toml`, then read it in a template or a shell function |
+| Gate a config on a tool       | Add a line to `.chezmoidata/tool_configs.toml`                                                              |
+| Change macOS defaults         | Edit `bin/executable_osx-defaults.py`, then apply                                                           |
+| Change a machine's role       | Edit `~/.config/chezmoi/chezmoi.toml`, then apply                                                           |
+| Set a machine-only override   | Add it to `~/.dotfiles.local`                                                                               |
+| Sync changes between machines | `chezmoi cd` and push, then `chezmoi update` on the others                                                  |
 
 ## License
 

@@ -62,6 +62,10 @@ Library/Application Support/jdfile/config.toml
 Library/Application Support/usrbin/config.toml
 Library/Application Support/vid-cleaner/config.toml
 
+# --- Plaintext secrets replaced by 1Password references ---
+.config/claude-env/vars
+.config/secrets-sync/.password_file
+
 # --- Helper scripts and assets removed ---
 bin/install-binary.py
 .vscode/extensions/nateLandauTheme
