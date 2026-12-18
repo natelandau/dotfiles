@@ -27,9 +27,14 @@
   values, untyped data from external libraries, or a type that cannot be known statically.
 - Never silently swallow errors. Catch specific error types. Put the failing value and the
   expected condition in every error message.
-- After every file edit, run the project's linter and formatter on that file. Before every
-  commit, run its linters, type checker, and full test suite (through its task runner if it has
-  one) and fix every error.
+- After every file edit, run the project's linter and formatter on that
+  file. Before every commit, run its linters and type checker.
+- While working, run only the tests the change touches; a failing test reruns alone. Run the
+  full test suite (through the project's task runner if it has one) once per branch, before the
+  push or merge that ends it. When a pre-push hook runs the full suite, the push is that run:
+  never run it by hand. Run a suite earlier only when the change reaches the whole suite (a
+  dependency, build or test config, shared fixture, or schema change), or before other work
+  branches from this one.
 
 ## Finishing feature development
 

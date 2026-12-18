@@ -36,6 +36,8 @@
         packages = ["iperf"]
     [packages.apt.personal_computer]
         packages = []
+    [packages.apt.work_computer]
+        packages = []
 [packages.python]
     to_remove = []
     [packages.python.common]
@@ -46,6 +48,8 @@
         packages = ["nomadctl"]
     [packages.python.personal_computer]
         packages = ["nomadctl", "vid-cleaner"]
+    [packages.python.work_computer]
+        packages = []
 [packages.homebrew]
     # atuin/bat/bottom/doggo/fd/git-delta/lazygit/rip2/zoxide moved to mise ([packages.mise]);
     # uninstall the Homebrew copies so mise owns them on macOS. (eza stays on brew: it has
@@ -68,7 +72,6 @@
             "grandperspective",              # Disk usage visualizer
             "lingon-x",
             "orbstack",                      # Docker replacement
-            "tailscale",
             "visual-studio-code",
         ]
         formulae = [
@@ -123,7 +126,7 @@
             "shfmt",
         ]
     [packages.homebrew.homelab_member]
-        casks    = []
+        casks    = ["tailscale"]
         formulae = ["ffmpeg-full", "iperf", "nmap", "tailspin"]
     [packages.homebrew.personal_computer]
         casks = [
@@ -145,10 +148,14 @@
             "slack",
             "stats",
             "syncthing",
+            "tailscale",
             "tripmode",
             "whatsapp",
             "zoom",
         ]
+        formulae = []
+    [packages.homebrew.work_computer]
+        casks    = ["google-chrome", "raycast", "zoom"]
         formulae = []
 [packages.mise]
     # Cross-platform CLI binaries installed by mise on both macOS and Linux.
@@ -186,6 +193,8 @@
         tools = []
     [packages.mise.personal_computer]
         tools = []
+    [packages.mise.work_computer]
+        tools = []
 [packages.mas]
     [packages.mas.common]
         apps = []
@@ -198,3 +207,5 @@
             "1136220934", # Infuse
             "696977615",  # Capo
         ]
+    [packages.mas.work_computer]
+        apps = []

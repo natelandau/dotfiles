@@ -25,18 +25,13 @@
 {{ else if not $intelMac -}}
 "aqua:atuinsh/atuin" = "latest"
 {{ end -}}
-{{- if .dev_computer -}}
-{{ range .packages.mise.dev_computer.tools -}}
+{{/* A tool listed under two roles would be a duplicate TOML key, hence uniq */ -}}
+{{- $roleTools := list -}}
+{{- range $role := list "dev_computer" "homelab_member" "personal_computer" "work_computer" -}}
+{{-   if index $ $role -}}
+{{-     $roleTools = concat $roleTools (dig $role "tools" (list) $.packages.mise) -}}
+{{-   end -}}
+{{- end -}}
+{{ range $roleTools | uniq -}}
 {{ . | quote }} = "latest"
 {{ end -}}
-{{- end -}}
-{{- if .homelab_member -}}
-{{ range .packages.mise.homelab_member.tools -}}
-{{ . | quote }} = "latest"
-{{ end -}}
-{{- end -}}
-{{- if .personal_computer -}}
-{{ range .packages.mise.personal_computer.tools -}}
-{{ . | quote }} = "latest"
-{{ end -}}
-{{- end -}}

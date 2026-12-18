@@ -1,3 +1,7 @@
+# Default for machines whose chezmoi.toml has no answer for this group yet; the value in
+# chezmoi.toml wins. Without it, templates that read .work_computer fail there.
+work_computer = false
+
 [directories]
     repos_dir    = "${HOME}/repos"
     user_bin_dir = "${HOME}/bin"

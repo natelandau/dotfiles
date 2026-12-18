@@ -6,7 +6,7 @@ Call with: (dict "table" .packages.<manager> "key" "<list name>" "data" .)
 {{- $table := .table -}}
 {{- $key := .key -}}
 {{- $data := .data -}}
-{{- range $role := list "common" "dev_computer" "homelab_member" "personal_computer" -}}
+{{- range $role := list "common" "dev_computer" "homelab_member" "personal_computer" "work_computer" -}}
 {{-   if or (eq $role "common") (index $data $role) -}}
 {{-     range $package := dig $role $key (list) $table }}
     {{ $package | quote }}

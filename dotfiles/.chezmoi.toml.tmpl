@@ -2,6 +2,7 @@
 {{- $personal_computer := promptBoolOnce . "personal_computer" "Is this a personal computer for daily driving? (true/false)" -}}
 {{- $homelab_member := promptBoolOnce . "homelab_member" "Is this computer in the homelab? (true/false)" -}}
 {{- $dev_computer := promptBoolOnce . "dev_computer" "Do you do development on this computer? (true/false)" -}}
+{{- $work_computer := promptBoolOnce . "work_computer" "Is this a work computer? (true/false)" -}}
 {{- $email := promptStringOnce . "email" "Email address" -}}
 
 {{- /* Synology DSM is Linux but has no apt/brew and reports an empty osRelease, so
@@ -25,6 +26,7 @@ scriptTempDir = {{ .chezmoi.cacheDir | quote }}
     is_synology       = {{ if $is_synology }}true{{ else }}false{{ end }}
     personal_computer = {{ $personal_computer }}
     use_secrets       = {{ $use_secrets }}
+    work_computer     = {{ $work_computer }}
     xdgCacheDir       = "{{ .chezmoi.homeDir }}/.cache"
     xdgConfigDir      = "{{ .chezmoi.homeDir }}/.config"
     xdgDataDir        = "{{ .chezmoi.homeDir }}/.local/share"

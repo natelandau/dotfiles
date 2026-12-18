@@ -7,7 +7,7 @@ My personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/). One sourc
 - Package management across [Homebrew](https://brew.sh/), APT, [mise](https://mise.jdx.dev/), and [uv](https://docs.astral.sh/uv/)
 - Secrets, SSH config, and SSH keys pulled from the [1Password CLI](https://developer.1password.com/docs/cli/), at apply time or when a command needs them
 - macOS defaults applied by script, plus app configs and a custom VS Code theme
-- Per-machine roles (personal, dev, homelab) that decide what gets installed
+- Per-machine roles (personal, work, dev, homelab) that decide what gets installed
 - Configuration for my own CLI tools, including [halp](https://github.com/natelandau/halp), [vid-cleaner](https://github.com/natelandau/vid-cleaner), and [neatfile](https://github.com/natelandau/neatfile)
 
 > **Note:** While many dotfile repositories are designed to be forked, mine are not. These are heavily customized for my personal use and likely contain many things you won't need or want to use. I'm posting it publicly so you can see how I manage my dotfiles and maybe get some ideas for how to manage your own.
@@ -27,7 +27,7 @@ Install chezmoi and apply in one command. On a fresh machine, chezmoi installs i
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply natelandau
 ```
 
-On first init, chezmoi prompts for five answers and remembers them in its own config at `~/.config/chezmoi/chezmoi.toml`:
+On first init, chezmoi prompts for six answers and remembers them in its own config at `~/.config/chezmoi/chezmoi.toml`:
 
 | Prompt                           | Controls                                                                                            |
 | -------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -35,6 +35,7 @@ On first init, chezmoi prompts for five answers and remembers them in its own co
 | Is this a personal computer?     | Personal apps and the `090-personal` shell config                                                   |
 | Is this computer in the homelab? | Server and media tooling                                                                            |
 | Do you do development here?      | Developer tooling (gh, shellcheck, ansible, and similar)                                            |
+| Is this a work computer?         | Work apps (Slack, Zoom, and similar)                                                                |
 | Email address                    | Git and contact email                                                                               |
 
 What the bootstrap does next, in order:
@@ -103,7 +104,7 @@ You never edit an install script to add a package. Package lists live in `.chezm
     formulae = ["gh", "shellcheck"]
 ```
 
-The four roles are `common`, `personal_computer`, `dev_computer`, and `homelab_member`. The `common` set installs everywhere; the others install only when that role is enabled. Each manager also has a `to_remove` list for tools you've dropped or moved between managers.
+The five roles are `common`, `personal_computer`, `work_computer`, `dev_computer`, and `homelab_member`. The `common` set installs everywhere; the others install only when that role is enabled. A role can only add packages, so a package that must stay off some machines does not belong in `common`. Each manager also has a `to_remove` list for tools you've dropped or moved between managers.
 
 The install scripts are `run_onchange_` scripts keyed to the hash of `packages.toml`. Edit the file, and the matching installer re-runs on the next apply. Leave it alone, and the installer is skipped. The managers split responsibilities: Homebrew and APT for system packages, mise for cross-platform CLI tools so versions stay consistent, uv for Python tools, and `mas` for Mac App Store apps.
 

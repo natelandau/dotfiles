@@ -41,6 +41,7 @@ runs:
                   is_synology       = false
                   personal_computer = false
                   use_secrets       = false
+                  work_computer     = false
                   xdgCacheDir       = "${HOME}/.cache"
                   xdgConfigDir      = "${HOME}/.config"
                   xdgDataDir        = "${HOME}/.local/share"
