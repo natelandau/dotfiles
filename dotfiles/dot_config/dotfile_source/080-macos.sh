@@ -36,12 +36,6 @@ f() {
     open -a "Finder" "${1:-.}"
 }
 
-flushdns() {
-    # Clears the DNS cache to help fix networking errors
-    sudo killall -HUP mDNSResponder
-    sudo dscacheutil -flushcache
-}
-
 ql() {
     # DESC:   Opens files in MacOS Quicklook
     # ARGS:		$1 (optional): File to open in Quicklook

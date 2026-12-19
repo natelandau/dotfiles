@@ -127,6 +127,39 @@ myip() {
 
 }
 
+flushdns() {
+    # DESC:   Clear this computer's DNS cache, and the Pi-hole caches when the homelab Nomad cluster is reachable
+    # ARGS:   None
+    # USAGE:  flushdns
+
+    local exit_code=0
+
+    # Pi-hole goes first so this computer can't refill its cache with stale answers
+    if command -v _flush_pihole_dns >/dev/null; then
+        _flush_pihole_dns || exit_code=1
+    fi
+
+{{ if eq .chezmoi.os "darwin" }}
+    sudo dscacheutil -flushcache || exit_code=1
+    sudo killall -HUP mDNSResponder || exit_code=1
+{{- else }}
+    local found_cache=false
+    if command -v resolvectl >/dev/null && systemctl is-active --quiet systemd-resolved; then
+        found_cache=true
+        sudo resolvectl flush-caches || exit_code=1
+    fi
+    if command -v nscd >/dev/null && pgrep -x nscd >/dev/null; then
+        found_cache=true
+        sudo nscd --invalidate=hosts || exit_code=1
+    fi
+    if [[ ${found_cache} == false ]]; then
+        echo "No local DNS cache is running on this computer"
+    fi
+{{- end }}
+
+    return "${exit_code}"
+}
+
 buf() {
     # buf:  Backup file with time stamp
     local filename

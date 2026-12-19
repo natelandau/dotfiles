@@ -54,6 +54,29 @@ load-nomad-token() {
 }
 {{- end }}
 
+_flush_pihole_dns() {
+    # Clear the DNS cache of each Pi-hole, or skip them when the cluster is unreachable
+    local nomad_address="${NOMAD_ADDR:-http://127.0.0.1:4646}"
+    local pihole
+    local exit_code=0
+
+    # Nomad's own connection timeout is long, and its wrapper prompts for 1Password first.
+    # --insecure is safe because this request sends no token.
+    if ! curl --silent --insecure --max-time 2 --output /dev/null "${nomad_address}/v1/status/leader"; then
+        echo "Skipping Pi-hole: no Nomad cluster at ${nomad_address}"
+        return 0
+    fi
+
+    for pihole in pihole-1 pihole-2; do
+        echo "Flushing DNS cache on ${pihole}"
+        if ! nomad alloc exec -task "${pihole}" -job "${pihole}" pihole reloaddns; then
+            echo "Could not flush the DNS cache on ${pihole}" >&2
+            exit_code=1
+        fi
+    done
+    return "${exit_code}"
+}
+
 {{ if eq .chezmoi.os "darwin" -}}
 if [ -e "${HOME}/Library/LaunchAgents/nomad.plist" ]; then
 
