@@ -1,7 +1,22 @@
 {
     "files.associations": {
+        ".chezmoiignore": "plaintext",
         ".chezmoiremove": "plaintext",
-        "*.toml.tmpl": "plaintext",
-        ".chezmoiignore": "plaintext"
+        "*.env.tmpl": "ini",
+        "*.toml.tmpl": "toml",
+        "**/git/config.tmpl": "ini",
+        "**/private_dot_ssh/config.tmpl": "ssh_config",
+        "dot_bashrc.tmpl": "shellscript",
+        "dot_zshrc.tmpl": "shellscript",
+        "executable_*.tmpl": "shellscript"
+    },
+    "go-template.patterns": ["**/*.tmpl"],
+    "[shellscript]": {
+        "editor.formatOnPaste": false,
+        "editor.formatOnSave": false,
+        "editor.formatOnType": false
+    },
+    "shellcheck.ignorePatterns": {
+        "**/*.tmpl": true
     }
 }
