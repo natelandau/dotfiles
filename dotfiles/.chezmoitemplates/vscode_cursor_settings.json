@@ -498,6 +498,7 @@
     "markdown"
   ],
   "trailing-spaces.trimOnSave": true,
+  "ty.experimental.useUv": "scripts",
   "ty.inlayHints.variableTypes": false,
   "update.mode": "manual",
   "workbench.activityBar.orientation": "vertical",
