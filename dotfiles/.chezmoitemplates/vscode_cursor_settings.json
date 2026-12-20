@@ -6,7 +6,7 @@
     ]
   },
   "[css]": {
-    "editor.defaultFormatter": "HookyQR.beautify",
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.tabSize": 4
   },
   "[dockerfile]": {
@@ -41,7 +41,8 @@
     "editor.tabSize": 2
   },
   "[markdown]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "files.trimTrailingWhitespace": false
   },
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",
@@ -64,7 +65,6 @@
   },
   "ansible.validation.lint.arguments": "--config-file .ansible-lint.yml",
   "autoDocstring.startOnNewLine": true,
-  "aws.profile": "profile:default",
   "comments.visible": false,
   "coverage-gutters.coverageFileNames": [
     "lcov.info",
@@ -85,7 +85,6 @@
     "plaintext",
     "scminput"
   ],
-  "cursor.general.enableShadowWorkspace": true,
   "cursor.general.globalCursorIgnoreList": [
     "**/*.cer",
     "**/*.crt",
@@ -112,7 +111,6 @@
     "**/secrets.json",
     "**/tmp"
   ],
-  "debug.hideActionBar": false,
   "debug.inlineValues": true,
   "Devdb.colorTheme": "dark",
   "diffEditor.ignoreTrimWhitespace": false,
@@ -138,8 +136,8 @@
   "editor.formatOnType": true,
   "editor.inlineSuggest.enabled": true,
   "editor.insertSpaces": true,
-  "editor.language.brackets": [],
   "editor.lineHeight": 24,
+  "editor.linkedEditing": true,
   "editor.multiCursorModifier": "ctrlCmd",
   "editor.quickSuggestions": {
     "comments": false,
@@ -264,7 +262,6 @@
     "scminput": false
   },
   "github.copilot.nextEditSuggestions.enabled": true,
-  "githubLocalActions.dockerDesktopPath": "/Applications/Docker.app",
   "githubPullRequests.pullBranch": "never",
   "gitlens.advanced.messages": {
     "suppressCommitHasNoPreviousCommitWarning": false,
@@ -303,14 +300,6 @@
   "html.format.templating": true,
   "indentRainbow.includedLanguages": [],
   "indentRainbow.indicatorStyle": "light",
-  "isort.args": [
-    "--profile black"
-  ],
-  "makefile.configureOnOpen": true,
-  "markdown-table-formatter.markdownGrammarScopes": [
-    "markdown",
-    "yaml"
-  ],
   "markdown.extension.tableFormatter.normalizeIndentation": true,
   "markdown.extension.toc.levels": "1..2",
   "markdown.extension.toc.unorderedList.marker": "*",
@@ -318,18 +307,6 @@
   "markdown.preview.fontFamily": "-apple-system, BlinkMacSystemFont, 'Maple Mono NF','Segoe WPC', 'Segoe UI', 'HelveticaNeue-Light', 'Ubuntu', 'Droid Sans', sans-serif",
   "markdown.preview.fontSize": 14,
   "markdown.preview.lineHeight": 1.6,
-  "mdb.sendTelemetry": false,
-  "mdb.showMongoDBHelpExplorer": false,
-  "mdb.showMongoDBPlaygrounds": false,
-  "mypy-type-checker.args": [
-    "--config-file=${workspaceFolder}/pyproject.toml"
-  ],
-  "mypy-type-checker.ignorePatterns": [
-    "${workspaceFolder}/tests/**/*.py",
-    "${workspaceFolder}/duties.py",
-    "${workspaceFolder}/tests/*.py"
-  ],
-  "mypy-type-checker.importStrategy": "fromEnvironment",
   "npm.exclude": "",
   "prettier.bracketSameLine": true,
   "prettier.bracketSpacing": true,
@@ -354,13 +331,6 @@
   "projectManager.git.maxDepthRecursion": 2,
   "projectManager.groupList": true,
   "projectManager.sortList": "Name",
-  "python.analysis.autoFormatStrings": true,
-  "python.analysis.completeFunctionParens": true,
-  "python.analysis.diagnosticSeverityOverrides": {
-    "reportInvalidTypeForm": false
-  },
-  "python.analysis.extraPaths": [],
-  "python.analysis.fixAll": [],
   "python.autoComplete.extraPaths": [],
   // This setting was broken and always reset to homebrew's python instead of the manually added
   // "${workspaceFolder}/.venv/bin/python". I replaced this with
@@ -373,18 +343,18 @@
   "python.testing.pytestArgs": [
     "--color=yes",
     "--doctest-modules",
-    "--exitfirst",
     "--failed-first",
     "--strict-config",
     "--strict-markers",
     "--verbosity=2"
   ],
   "python.testing.pytestEnabled": true,
+  // Without this, python.defaultInterpreterPath overrides the project .venv for ty and pytest
+  "python.useEnvironmentsExtension": true,
   "redhat.telemetry.enabled": false,
-  "ruff.args": [
-    "--preview"
-  ],
+  "ruff.format.preview": true,
   "ruff.importStrategy": "fromEnvironment",
+  "ruff.lint.preview": true,
   "search.exclude": {
     "**/.git": true,
     "**/.venv": true,
@@ -395,7 +365,7 @@
   },
   "search.followSymlinks": true,
   "search.useIgnoreFiles": true,
-  "security.workspace.trust.untrustedFiles": "open",
+  "security.workspace.trust.untrustedFiles": "prompt",
   "settingsSync.ignoredSettings": [],
   "shellcheck.customArgs": [
     "-x"
@@ -422,7 +392,6 @@
   "shellformat.flag": "-s -bn -ci -i 4",
   "shellformat.path": "/opt/homebrew/bin/shfmt",
   "sortJSON.orderUnderride": [],
-  "sqlite.setupDatabase": {},
   "terminal.external.osxExec": "Ghostty.app",
   "terminal.integrated.enableMultiLinePasteWarning": "never",
   "terminal.integrated.enablePersistentSessions": false,
@@ -492,15 +461,9 @@
   ],
   "todo-tree.regex.regex": "(//|#|<!--|;|/\\*|^|^\\s*(-|\\d+.))\\s*($TAGS)",
   "todo-tree.tree.expanded": true,
-  "trailing-spaces.highlightCurrentLine": false,
-  "trailing-spaces.includeEmptyLines": false,
-  "trailing-spaces.syntaxIgnore": [
-    "markdown"
-  ],
-  "trailing-spaces.trimOnSave": true,
   "ty.experimental.useUv": "scripts",
   "ty.inlayHints.variableTypes": false,
-  "update.mode": "manual",
+  "update.mode": "default",
   "workbench.activityBar.orientation": "vertical",
   "workbench.colorCustomizations": {
     "activityBarBadge.background": "#FFA000",
@@ -514,9 +477,9 @@
     "editorBracketHighlight.unexpectedBracket.foreground": "#db6165",
     "editorBracketMatch.border": "#ffd000",
     "editorError.foreground": "#ff0000",
-    "editorInfo.foreground": "#ff0000",
+    "editorInfo.foreground": "#88c0d0",
     "editorSuggestWidget.highlightForeground": "#FFA000",
-    "editorWarning.foreground": "#ff0000",
+    "editorWarning.foreground": "#FFA000",
     "list.activeSelectionForeground": "#FFA000",
     "list.highlightForeground": "#FFA000",
     "list.inactiveSelectionForeground": "#FFA000",
@@ -551,9 +514,6 @@
     // "textLink.foreground": "#FFA000"
   },
   "workbench.editor.pinnedTabsOnSeparateRow": true,
-  "workbench.editorAssociations": {
-    "*.csv": "gc-excelviewer-csv-editor",
-  },
   "workbench.fontAliasing": "auto",
   "workbench.iconTheme": "material-icon-theme",
   "workbench.panel.defaultLocation": "right",
