@@ -1,0 +1,65 @@
+#!/bin/sh
+#
+# Usage: claude-branch-guard prepare-commit-msg|pre-push
+#
+# Refuse commits on, and pushes to, main or master when Claude Code runs git.
+# Merges into those branches stay allowed.
+#
+# The commit check runs at prepare-commit-msg because --no-verify skips
+# pre-commit. That keeps --no-verify usable on every other branch.
+#
+# To exempt a repository, run this in it:
+#   git config claude.allowDefaultBranch true
+# To exempt it on every computer, add an includeIf for its remote to git/config.
+
+# IDE terminals also set CLAUDECODE, so it cannot tell a person from Claude
+[ -n "${CLAUDE_CODE_CHILD_SESSION:-}" ] || exit 0
+
+[ "$(git config --type=bool --get claude.allowDefaultBranch)" = "true" ] && exit 0
+
+# Test suites build throwaway repositories in temporary folders. The common
+# directory is used so that a worktree placed there keeps its repo's protection.
+common_dir="$(cd "$(git rev-parse --git-common-dir)" && pwd -P)" || exit 1
+case "${common_dir}" in
+    /tmp/* | /private/tmp/* | /var/tmp/* | /private/var/tmp/* | /private/var/folders/*) exit 0 ;;
+esac
+
+refuse() {
+    printf 'claude-branch-guard: %s\n' "$1" >&2
+    exit 1
+}
+
+case "$1" in
+    prepare-commit-msg)
+        branch="$(git symbolic-ref --quiet --short HEAD)"
+        case "${branch}" in
+            main | master) ;;
+            *) exit 0 ;;
+        esac
+
+        # The first commit of a repository has no other branch to come from
+        git rev-parse --quiet --verify HEAD >/dev/null || exit 0
+
+        # A merge commit, or the commit that finishes a squash or conflicted merge
+        git_dir="$(git rev-parse --git-dir)"
+        if [ -e "${git_dir}/SQUASH_MSG" ] || [ -e "${git_dir}/MERGE_HEAD" ]; then
+            exit 0
+        fi
+
+        refuse "refused a direct commit on '${branch}'. Nothing was committed, and your changes are kept. Commit them on a branch in a worktree, then merge the branch if the user asked for that. Do not bypass this check. If the commit must be made directly on '${branch}', ask the user to make it."
+        ;;
+    pre-push)
+        while read -r _ _ remote_ref _; do
+            case "${remote_ref}" in
+                refs/heads/main | refs/heads/master)
+                    refuse "refused a push to '${remote_ref#refs/heads/}'. Nothing was pushed. Push a feature branch, or ask the user to run this push. Do not bypass this check."
+                    ;;
+            esac
+        done
+        ;;
+    *)
+        refuse "expected 'prepare-commit-msg' or 'pre-push', got '$1'"
+        ;;
+esac
+
+exit 0

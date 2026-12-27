@@ -1,0 +1,3 @@
+# Read by hooks/claude-branch-guard. Lets Claude commit and push to main or master.
+[claude]
+    allowDefaultBranch = true

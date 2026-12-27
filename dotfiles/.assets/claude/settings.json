@@ -8,7 +8,8 @@
   "skillListingBudgetFraction": 0.02,
   "attribution": {
     "commit": "",
-    "pr": ""
+    "pr": "",
+    "sessionUrl": false
   },
   "permissions": {
     "allow": [
@@ -67,6 +68,9 @@
       "Bash(git push * --force)",
       "Bash(git push * --force *)",
       "Bash(git push * +*)",
+      "Bash(git push *--no-verify*)",
+      "Bash(env -u CLAUDE_CODE_CHILD_SESSION*)",
+      "Bash(unset CLAUDE_CODE_CHILD_SESSION*)",
       "Bash(rip:*)",
       "Edit(**/.env)",
       "Edit(**/.env.secret)",
@@ -120,6 +124,11 @@
       "Bash(git checkout .)",
       "Bash(git restore .)",
       "Bash(git stash clear:*)",
+      "Bash(git cherry-pick:*)",
+      "Bash(git revert:*)",
+      "Bash(git config *claude.allowDefaultBranch*)",
+      "Bash(rex *git commit*)",
+      "Bash(rex *git push*)",
       "Bash(gh release create:*)",
       "Bash(gh release delete:*)",
       "Bash(gh repo delete:*)",

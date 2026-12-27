@@ -129,6 +129,19 @@
 [interactive]
     diffFilter = delta --color-only
 
+# Keep Claude Code from committing on or pushing to main. Needs git 2.54 or later.
+[hook "claude-commit-guard"]
+    event = prepare-commit-msg
+    command = {{ .xdgConfigDir }}/git/hooks/claude-branch-guard prepare-commit-msg
+[hook "claude-push-guard"]
+    event = pre-push
+    command = {{ .xdgConfigDir }}/git/hooks/claude-branch-guard pre-push
+
+# Repositories of notes, where Claude commits directly to the default branch.
+# Matched by remote address, so the clone can be in any folder.
+[includeIf "hasconfig:remote.*.url:**/sessionmemory-vault.git"]
+    path = claude-default-branch
+
 [init]
     defaultBranch = main
 
