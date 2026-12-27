@@ -262,6 +262,28 @@
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "remoteControlAtStartup": true,
+  "sandbox": {
+    "filesystem": {
+      "allowWrite": [
+        "~/.cache",
+        "~/.local/state/gate-cache",
+        "~/.local/state/sessionmemory",
+        "~/repos/sessionmemory-vault"
+      ]
+    },
+    "excludedCommands": [
+      "gh pr *",
+      "gh run view *",
+      "git branch *",
+      "git fetch *",
+      "git pull *",
+      "git push *",
+      "git worktree *",
+      "herdr *",
+      "rex *",
+      "uv sync *"
+    ]
+  },
   "autoMode": {
     "environment": [
       "$defaults",
