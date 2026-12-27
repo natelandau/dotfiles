@@ -15,7 +15,7 @@ profile = "standard"
 # Hook ids to turn off regardless of profile. Default: [].
 # Ids: branch-protection, protect-secrets, protect-system, protect-remote,
 #      confirm-recursive-rm, commit-message, config-protection, use-uv
-disabled_hooks = ["config-protection"]
+disabled_hooks = ["config-protection", "protect-remote", "protect-secrets"]
 
 # Directory trees that skip branch-protection's protected-branch rules and the
 # commit-message hook. Destructive git commands are still blocked inside them.

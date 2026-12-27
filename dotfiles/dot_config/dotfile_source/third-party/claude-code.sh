@@ -26,5 +26,5 @@ claude() {
 }
 
 alias cc="claude"
-alias ccd="claude --dangerously-skip-permissions"
+alias ccd="claude --permission-mode auto"
 alias cch="claude --chrome"
