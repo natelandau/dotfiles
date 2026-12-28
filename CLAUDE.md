@@ -39,7 +39,7 @@ mise-managed binaries) that later configs need.
   wrappers. An ignored file is never deleted, so a shell file gated by tool must only define
   aliases, functions, or variables.
 - Pre-commit runs through `prek`. Hooks lint commit messages (committed) and run shellcheck on
-  everything except zsh files.
+  shell files except zsh files and templates; `duty shell_templates` checks templates.
 - Python is linted and formatted with ruff and type-checked with ty. Add a Python script to
   `[tool.ty.src] include` in `pyproject.toml`; if it has no `.py` extension, also add it to
   `[tool.ruff] extend-include`.
