@@ -289,7 +289,7 @@ def autoremove_packages(*, dry_run: bool = False, stream: bool = False) -> Text 
 
 # ############## CLI ##############
 
-rich_utils.STYLE_HELPTEXT = ""
+rich_utils.STYLE_HELPTEXT = ""  # ty: ignore[invalid-assignment]
 CONTEXT_SETTINGS = {"help_option_names": ["-h", "--help"]}
 app = typer.Typer(rich_markup_mode="rich", context_settings=CONTEXT_SETTINGS, add_completion=False)
 

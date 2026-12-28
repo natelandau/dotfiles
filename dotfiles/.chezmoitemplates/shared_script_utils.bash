@@ -342,7 +342,7 @@ _uvBinaryPath_() {
     shift $((OPTIND - 1))
 
     if [[ $(command -v uv) ]]; then
-        echo "$(command -v uv)"
+        command -v uv
     elif [ -f "${HOME}/.local/bin/uv" ]; then
         echo "${HOME}/.local/bin/uv"
     elif [ -f "{{ .xdgDataDir }}/cargo/uv" ]; then
@@ -393,7 +393,7 @@ _setPATH_() {
 
     for _newPath in "$@"; do
         if [ -d "${_newPath}" ]; then
-            if ! printf "%s" "${PATH}" | grep -Eq "(^|:)${_newPath}($|:)"; then
+            if [[ ":${PATH}:" != *":${_newPath}:"* ]]; then
                 if PATH="${_newPath}:${PATH}"; then
                     debug "Added '${_newPath}' to PATH"
                 else

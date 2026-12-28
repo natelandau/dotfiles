@@ -30,7 +30,7 @@ _mainScript_() {
         fi
 
         # Validate it is a compose file
-        if ! head -n 2 "${1}" | grep -q '^version: ' &>/dev/null; then
+        if ! grep -q '^version: ' < <(head -n 2 "${1}") &>/dev/null; then
             debug "Skipping: ${_fileName} (Not a valid compose file)" ${LINENO}
             return 1
         fi

@@ -7,6 +7,7 @@ export LS_COLORS={{ output "vivid" "generate" "one-dark" | trim | squote }}
 # is set. It lives here (not 001-options.zsh) because that file loads earlier,
 # before LS_COLORS exists.
 if [[ -n ${ZSH_NAME} ]]; then
+    # shellcheck disable=SC2296 # zsh-only syntax
     zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 fi
 {{- end }}

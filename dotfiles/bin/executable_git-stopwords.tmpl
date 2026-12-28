@@ -102,7 +102,7 @@ _homebrewPath_() {
     ! declare -f "_setPATH_" &>/dev/null && fatal "${FUNCNAME[0]} needs function _setPATH_"
 
     if _uname=$(command -v uname); then
-        if "${_uname}" | tr '[:upper:]' '[:lower:]' | grep -q 'darwin'; then
+        if [[ "$("${_uname}")" == "Darwin" ]]; then
             if _setPATH_ "/usr/local/bin" "/opt/homebrew/bin"; then
                 return 0
             else
@@ -295,7 +295,7 @@ _usage_() {
 
   ${bold}$(basename "$0") [OPTION]... [FILE]...${reset}
 
-  Custom pre-commit hook script. This script is intended to be used as part of the pre-commit pipeline managed within .pre-commit-config.yaml. It takes a text file from pre-commit and checks it against a newline separated list of stop words. If any stop words are found, this script will return 1.
+  Custom pre-commit hook script. This script is intended to be used as part of the pre-commit pipeline managed within .pre-commit-config.yaml or prek.toml. It takes a text file from pre-commit and checks it against a newline separated list of stop words. If any stop words are found, this script will return 1.
 
   ${bold}${underline}Options:${reset}
 $(_columns_ -b -- '-h, --help' "Display this help and exit" 2)
