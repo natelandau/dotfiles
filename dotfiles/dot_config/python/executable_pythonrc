@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
+"""Keep Python REPL history in the XDG state directory.
 
-# This entire thing is unnecessary post v3.13.0a3
-# https://github.com/python/cpython/issues/73965
+This entire thing is unnecessary post v3.13.0a3
+https://github.com/python/cpython/issues/73965
+"""
 
 
 def is_vanilla() -> bool:
@@ -22,28 +24,21 @@ def setup_history() -> None:
     import readline
     from pathlib import Path
 
-    history: Path
-    state_home: Path
-
     # Check PYTHON_HISTORY for future-compatibility with Python 3.13
-    if history := os.environ.get("PYTHON_HISTORY"):
-        history = Path(history)
-
+    if python_history := os.environ.get("PYTHON_HISTORY"):
+        history = Path(python_history)
     # https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html#variables
-
-    elif state_home := os.environ.get("XDG_STATE_HOME"):
-        state_home = Path(state_home)
+    elif xdg_state_home := os.environ.get("XDG_STATE_HOME"):
+        history = Path(xdg_state_home) / "python_history"
     else:
-        state_home = Path.home() / ".local" / "state"
-
-    final_history: Path = history or state_home / "python_history"
+        history = Path.home() / ".local" / "state" / "python_history"
 
     # https://github.com/python/cpython/issues/105694
-    if not final_history.is_file():
-        readline.write_history_file(str(final_history))  # breaks on macos + python3 without this.
+    if not history.is_file():
+        readline.write_history_file(str(history))  # breaks on macos + python3 without this.
 
-    readline.read_history_file(final_history)
-    atexit.register(readline.write_history_file, final_history)
+    readline.read_history_file(history)
+    atexit.register(readline.write_history_file, history)
 
 
 if is_vanilla():

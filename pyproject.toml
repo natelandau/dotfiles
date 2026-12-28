@@ -18,29 +18,15 @@
     version_provider         = "uv"
 
 [dependency-groups]
-    dev = ["mypy>=1.19.1", "ruff>=0.15.1"]
-
-[tool.mypy] # https://mypy.readthedocs.io/en/latest/config_file.html
-    cache_dir                   = ".cache/mypy"
-    disallow_any_unimported     = false
-    disallow_subclassing_any    = false
-    disallow_untyped_decorators = false
-    disallow_untyped_defs       = true
-    exclude                     = ['tests/']
-    follow_imports              = "normal"
-    ignore_missing_imports      = true
-    junit_xml                   = ".cache/mypy.xml"
-    no_implicit_optional        = true
-    pretty                      = false
-    show_column_numbers         = true
-    show_error_codes            = true
-    show_error_context          = true
-    strict_optional             = true
-    warn_redundant_casts        = true
-    warn_unreachable            = true
-    warn_unused_ignores         = false
+    dev = ["ruff>=0.15.1", "ty>=1.5.0"]
 
 [tool.ruff] # https://github.com/charliermarsh/ruff
+    # Python scripts without a .py extension, which ruff cannot discover on its own
+    extend-include = [
+        "dotfiles/bin/executable_aptup",
+        "dotfiles/bin/executable_sabc",
+        "dotfiles/dot_config/python/executable_pythonrc",
+    ]
     fix            = true
     line-length    = 100
     output-format  = "grouped"
@@ -62,7 +48,9 @@
             "TD002",  # Missing author in TODO
             "TD003",  # Missing issue link on the line following this TODO
         ]
-        per-file-ignores = {}
+        # duties.py runs trusted developer tools and prints their output. In pythonrc,
+        # function-level imports keep the interactive namespace clean.
+        per-file-ignores = { "dotfiles/dot_config/python/executable_pythonrc" = ["PLC0415"], "duties.py" = ["S603", "S607", "T201"] }
         select = ["ALL"]
         unfixable = [
             "ERA001", # Commented out code
@@ -84,3 +72,17 @@
         line-ending               = "auto"
         quote-style               = "double"
         skip-magic-trailing-comma = false
+
+[tool.ty] # https://docs.astral.sh/ty/reference/configuration/
+    [tool.ty.project-manager]
+        # Resolve each script's imports from its inline dependency metadata
+        script = "uv"
+
+    [tool.ty.src]
+        include = [
+            "dotfiles/bin/executable_aptup",
+            "dotfiles/bin/executable_osx-defaults.py",
+            "dotfiles/bin/executable_sabc",
+            "dotfiles/dot_config/python/executable_pythonrc",
+            "duties.py",
+        ]

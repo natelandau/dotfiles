@@ -1,0 +1,119 @@
+#:schema https://www.schemastore.org/prek.json
+# See https://prek.j178.dev/configuration/ for more information
+
+default_install_hook_types = ["commit-msg", "pre-commit", "pre-push"]
+default_stages             = ["manual", "pre-commit"]
+fail_fast                  = true
+
+[[repos]]
+    repo = "builtin"
+
+    [[repos.hooks]]
+        id = "check-added-large-files"
+    [[repos.hooks]]
+        id = "check-case-conflict"
+    [[repos.hooks]]
+        exclude = ".tmpl$|^dotfiles/.chezmoitemplates/"
+        id      = "check-json"
+    [[repos.hooks]]
+        id = "check-merge-conflict"
+    [[repos.hooks]]
+        id = "check-symlinks"
+    [[repos.hooks]]
+        exclude = ".tmpl$|^dotfiles/.chezmoitemplates/"
+        id      = "check-xml"
+    [[repos.hooks]]
+        exclude = ".tmpl$|^dotfiles/.chezmoitemplates/"
+        id      = "check-yaml"
+    [[repos.hooks]]
+        id = "destroyed-symlinks"
+    [[repos.hooks]]
+        id = "detect-private-key"
+    [[repos.hooks]]
+        id = "fix-byte-order-marker"
+    [[repos.hooks]]
+        id = "mixed-line-ending"
+    [[repos.hooks]]
+        id = "trailing-whitespace"
+
+[[repos]]
+    repo = "https://github.com/gitleaks/gitleaks"
+    rev  = "v8.30.1"
+
+    [[repos.hooks]]
+        id = "gitleaks"
+
+[[repos]]
+    repo = "https://github.com/crate-ci/committed"
+    rev  = "v1.1.12"
+
+    [[repos.hooks]]
+        id     = "committed"
+        stages = ["commit-msg"]
+
+    # Recheck every commit being pushed: --no-verify skips the check above, which also
+    # lets wip and fixup! commits through
+    [[repos.hooks]]
+        always_run = true
+        args       = []
+        # The pushed ref can differ from the checked-out branch, and ^{commit} resolves an
+        # annotated tag, which committed cannot read. A shell expands the variable, because
+        # prek passes args literally.
+        entry          = "bash -c 'committed --no-wip --no-fixup \"origin/HEAD..${PRE_COMMIT_TO_REF:-HEAD}^{commit}\"'"
+        id             = "committed"
+        name           = "committed (commits being pushed)"
+        pass_filenames = false
+        stages         = ["pre-push"]
+
+[[repos]]
+    repo = "https://github.com/adhtruong/mirrors-typos"
+    rev  = "v1.53.0"
+
+    [[repos.hooks]]
+        args   = ["--force-exclude"]
+        id     = "typos"
+        stages = ["commit-msg", "pre-commit"]
+
+# These hooks check the whole project because file-type filters skip the Python scripts
+# that have no .py extension. pyproject.toml lists those scripts.
+[[repos]]
+    repo = "https://github.com/astral-sh/ruff-pre-commit"
+    rev  = "v0.17.8"
+
+    [[repos.hooks]]
+        always_run     = true
+        id             = "ruff-check"
+        pass_filenames = false
+    [[repos.hooks]]
+        always_run     = true
+        id             = "ruff-format"
+        pass_filenames = false
+
+[[repos]]
+    repo = "local"
+
+    # The upstream ty hook runs "uv check", which skips scripts with inline dependency metadata
+    [[repos.hooks]]
+        always_run     = true
+        entry          = "uv run ty check"
+        id             = "ty"
+        language       = "system"
+        name           = "ty"
+        pass_filenames = false
+
+    [[repos.hooks]]
+        entry    = "shellcheck"
+        exclude  = 'dotfiles/dot_zshrc|.*\.zsh$'
+        id       = "shellcheck"
+        language = "system"
+        name     = "shellcheck"
+        types    = ["shell"]
+
+    # These scripts have no extension and are not executable in git, so prek does not
+    # identify them as shell
+    [[repos.hooks]]
+        entry    = "shellcheck"
+        files    = "^dotfiles/bin/executable_(pull|push)$"
+        id       = "shellcheck-extensionless"
+        language = "system"
+        name     = "shellcheck (scripts without an extension)"

@@ -182,7 +182,8 @@ The repo uses [uv](https://docs.astral.sh/uv/) for Python tooling, [duty](https:
 ```bash
 uv sync                            # install Python dependencies
 uv run prek install --install-hooks # install the git hooks
-uv run duty lint                   # run typos check and pre-commit hooks
+uv run duty lint                   # run typos, ruff, ty, and pre-commit hooks
+uv run duty shell_templates        # render the shell templates and run shellcheck on them
 ```
 
 Commit with [commitizen](https://commitizen-tools.github.io/commitizen/) to keep messages in the conventional-commit format the hooks enforce:

@@ -10,6 +10,7 @@ if [[ ! $(command -v brew) ]]; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
 
+# shellcheck disable=SC2016 # expands later, when the shell startup file runs
 brew_shellenv_line='eval "$(/opt/homebrew/bin/brew shellenv)"'
 if [[ -e "/opt/homebrew/bin/brew" ]] && ! grep -qsF "${brew_shellenv_line}" "${HOME}/.zprofile"; then
     notice "Adding Homebrew to your PATH"
