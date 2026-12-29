@@ -261,6 +261,12 @@
         "source": "github",
         "repo": "efremidze/swift-architecture-skill"
       }
+    },
+    "superpowers-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "obra/superpowers-marketplace"
+      }
     }
   },
   "tui": "fullscreen",
