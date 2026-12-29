@@ -27,4 +27,4 @@ enabled = true                # set false to stop SessionStart memory injection
     save_transcript = true        # save the sweep's own claude session (for API-usage auditing); false discards it
 
 [projects]
-    exclude = ["~"]
+    exclude = ["~", "~/repos/sessionmemory-vault"]

@@ -1,0 +1,50 @@
+{{- if not .is_synology -}}
+#!/usr/bin/env bash
+
+# The Claude settings file is shared by every machine and cannot hold variables, so each
+# machine links its own current bash at the one path that file names.
+
+{{ template "shared_script_utils.bash" . }}
+
+BASH_LINK="/usr/local/bin/bash"
+
+_isModernBash_() {
+    # DESC: Check that a bash binary runs and is version 4 or later
+    # ARGS: $1 (Required) - Path to a bash binary
+    # OUTS: 0 if it is, 1 if it is not
+    # shellcheck disable=SC2016 # The bash under test must expand this, not this script
+    [[ -x ${1} ]] && "${1}" -c '((BASH_VERSINFO[0] >= 4))' &>/dev/null
+}
+
+if _isModernBash_ "${BASH_LINK}"; then
+    _safeExit_
+fi
+
+if [[ -e ${BASH_LINK} && ! -L ${BASH_LINK} ]]; then
+    warning "${BASH_LINK} is an outdated bash that chezmoi did not install, so it was left in place"
+    _safeExit_
+fi
+
+# A PATH lookup could find the link itself, so name each location
+modern_bash=""
+for candidate in /opt/homebrew/bin/bash /opt/local/bin/bash /bin/bash; do
+    if _isModernBash_ "${candidate}"; then
+        modern_bash="${candidate}"
+        break
+    fi
+done
+
+if [[ -z ${modern_bash} ]]; then
+    warning "No bash 4 or later found, so ${BASH_LINK} was not created. Install bash, then run chezmoi apply again"
+    _safeExit_
+fi
+
+header "Linking ${BASH_LINK} to ${modern_bash}"
+if sudo mkdir -p "$(dirname "${BASH_LINK}")" && sudo ln -sfn "${modern_bash}" "${BASH_LINK}"; then
+    success "Linked ${BASH_LINK} to ${modern_bash}"
+else
+    warning "Could not link ${BASH_LINK} to ${modern_bash}. Run chezmoi apply again from a terminal where sudo works"
+fi
+
+_safeExit_
+{{- end }}
