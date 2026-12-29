@@ -21,3 +21,6 @@ skip = []
 
     # Extra folder names or patterns to offer for removal, such as ".cache".
     include = []
+
+[plugins.simulators]
+    keep = ["Crosstune Capture*"]

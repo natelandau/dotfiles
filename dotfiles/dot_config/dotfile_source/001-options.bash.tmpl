@@ -49,8 +49,8 @@ PROMPT_DIRTRIM=3                   # Automatically trim long paths in the prompt
 
 ####################### DIRECTORY NAVIGATION #######################
 
-shopt -s autocd               # Prepend cd to directory names automatically
-shopt -s dirspell             # Correct spelling errors during tab-completion
+shopt -s autocd 2>/dev/null   # Prepend cd to directory names automatically
+shopt -s dirspell 2>/dev/null # Correct spelling errors during tab-completion
 shopt -s cdspell              # Correct spelling errors in arguments supplied to cd
 shopt -s nocaseglob           # Case-insensitive globbing (used in pathname expansion)
 shopt -s globstar 2>/dev/null # Recursive globbing (enables ** to recurse all directories)
