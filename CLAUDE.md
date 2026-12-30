@@ -30,6 +30,11 @@ mise-managed binaries) that later configs need.
 
 ## Conventions
 
+- Work on a branch in this checkout, not in a git worktree. This replaces the global worktree rule
+  and any skill step that creates a worktree. chezmoi reads its source from this checkout, so a
+  branch here can be tested with `chezmoi diff` or `chezmoi apply --dry-run` before it merges.
+  Start with `git switch -c <branch> main`. If the checkout has uncommitted changes or is on
+  another branch, ask before switching.
 - Chezmoi attribute prefixes must follow chezmoi's documented order (`modify_private_`, not
   `private_modify_`).
 - Shell source files: load order is the numeric prefix (`000-` to `090-`). `.sh` loads in bash and

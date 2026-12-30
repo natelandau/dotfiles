@@ -1,7 +1,8 @@
 # General guidelines
 
-- Code repositories: do all work in a new git worktree, not by switching branches in the main
-  checkout. Commit on a branch, never directly on `main`. Leave every push to `main` to the user.
+- Code repositories: unless the project's CLAUDE.md says otherwise, do all work in a new git
+  worktree, not by switching branches in the main checkout. Commit on a branch, never directly on
+  `main`. Leave every push to `main` to the user.
 - Repositories of notes or other non-code content: work and commit directly on the default branch.
 - When unfamiliar with a tool/platform, research docs before reasoning from general knowledge.
 - Never clear a pytest, lint, or build cache as routine. Clear one only when a stale cache is the
