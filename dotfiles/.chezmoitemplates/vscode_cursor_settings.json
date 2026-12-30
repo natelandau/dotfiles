@@ -352,9 +352,9 @@
   // Without this, python.defaultInterpreterPath overrides the project .venv for ty and pytest
   "python.useEnvironmentsExtension": true,
   "redhat.telemetry.enabled": false,
-  "ruff.format.preview": true,
+  "ruff.format.preview": false,
   "ruff.importStrategy": "fromEnvironment",
-  "ruff.lint.preview": true,
+  "ruff.lint.preview": false,
   "search.exclude": {
     "**/.git": true,
     "**/.venv": true,
