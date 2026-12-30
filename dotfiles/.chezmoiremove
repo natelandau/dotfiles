@@ -14,6 +14,7 @@ bin/osx-defaults.sh
 bin/pull_all_repos
 bin/autopull
 .claude/natelandau-recall.toml
+.claude/natelandau-toolkit.toml
 
 # -- Legacy scripts removed --
 bin/uvupgrade
