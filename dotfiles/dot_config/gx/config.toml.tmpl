@@ -63,6 +63,18 @@
 {{- if joinPath .chezmoi.homeDir "repos" | lstat }}
         "~/repos",
 {{- end }}
+{{- if joinPath .chezmoi.homeDir "repos" "valentina" "valentina-noir"| lstat }}
+        "~/repos/valentina/valentina-noir",
+{{- end }}
+{{- if joinPath .chezmoi.homeDir "repos" "valentina" "valentina-web"| lstat }}
+        "~/repos/valentina/valentina-web",
+{{- end }}
+{{- if joinPath .chezmoi.homeDir "repos" "valentina" "valentina-admin"| lstat }}
+        "~/repos/valentina/valentina-admin",
+{{- end }}
+{{- if joinPath .chezmoi.homeDir "repos" "valentina" "valentina-app"| lstat }}
+        "~/repos/valentina/valentina-app",
+{{- end }}
     ]
 
     # Folder levels that gx update searches below each folder, 1 or more.
