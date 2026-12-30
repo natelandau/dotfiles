@@ -67,8 +67,12 @@ Library/Application Support/vid-cleaner/config.toml
 .config/claude-env/vars
 .config/secrets-sync/.password_file
 
+# --- Personal secret-scanning rules, which held passwords in plaintext ---
+.local/share/git_stopwords
+
 # --- Helper scripts and assets removed ---
 bin/install-binary.py
+bin/git-stopwords
 .vscode/extensions/nateLandauTheme
 
 # --- Remove iterm2 ---

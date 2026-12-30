@@ -23,11 +23,6 @@ export APTUP_EXCLUDE_PACKAGES=containerd.io,docker-buildx-plugin,docker-ce-cli,d
 
 {{ if and (.use_secrets) (.dev_computer) -}}
 
-# Configure gitleaks to use a custom config file
-if [[ -f ${HOME}/.local/share/git_stopwords/gitleaks.toml ]]; then
-    export GITLEAKS_CONFIG=${HOME}/.local/share/git_stopwords/gitleaks.toml
-fi
-
 # Ansible runs an executable password file and reads the password from its output,
 # so the vault password comes from 1Password on demand. secrets-sync reads it too.
 if [[ -x {{ .xdgConfigDir }}/secrets-sync/vault-password ]]; then

@@ -37,11 +37,11 @@ fail_fast                  = true
         id = "trailing-whitespace"
 
 [[repos]]
-    repo = "https://github.com/gitleaks/gitleaks"
-    rev  = "v8.30.1"
+    repo = "https://github.com/betterleaks/betterleaks"
+    rev  = "v2.0.3"
 
     [[repos.hooks]]
-        id = "gitleaks"
+        id = "betterleaks"
 
 [[repos]]
     repo = "https://github.com/crate-ci/committed"
