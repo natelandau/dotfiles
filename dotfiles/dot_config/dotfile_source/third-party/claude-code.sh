@@ -5,7 +5,7 @@ export CLAUDE_CODE_DISABLE_AUTO_MEMORY=0
 export CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS=5000
 
 # Agent-only secrets resolve from 1Password per invocation, so no plaintext copy sits on
-# disk and other shells never see them. The cc/ccd/cch aliases expand to `claude`, so
+# disk and other shells never see them. The cc/cch aliases expand to `claude`, so
 # they go through this too.
 claude() {
     local refs_file="${XDG_CONFIG_HOME}/claude-env/refs.env"
@@ -25,6 +25,5 @@ claude() {
     command claude "$@"
 }
 
-alias cc="claude"
-alias ccd="claude --permission-mode auto"
+alias cc="claude --permission-mode auto"
 alias cch="claude --chrome"
